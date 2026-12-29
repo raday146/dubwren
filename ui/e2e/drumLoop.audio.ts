@@ -97,6 +97,17 @@ test("switching Guide | Loop during playback leaves the sound where it was: no c
   );
   const want = (await guideAlone(page)).slice(from);
   const got = out.slice(from);
+  {
+    const all = await guideAlone(page);
+    const seg = (a: number, b: number) => {
+      const x = out.slice(a * RATE, b * RATE), y = all.slice(a * RATE, b * RATE);
+      let max = 0, at = 0;
+      x.forEach((v, i) => { const d = Math.abs(v - (y[i] ?? 0)); if (d > max) { max = d; at = i; } });
+      return `${a}-${b}s rms ${residualDb(x, y).toFixed(3)} dB, max ${max.toExponential(3)} at ${(a + at / RATE).toFixed(4)}s`;
+    };
+    console.log("DIAG total", residualDb(got, want).toFixed(5), process.platform, process.arch);
+    for (const [a, b] of [[0.6, 1], [1, 2], [2, 2.5], [2.5, 3.5], [3.5, 4], [4, 5], [5, 6]] as const) console.log("DIAG", seg(a, b));
+  }
   // Both gates ramp with the same time constant, so their gains always add up to 1: the same
   // music, switched twice, is the same samples (§4.4.3).
   expect(residualDb(got, want)).toBeLessThanOrEqual(-90);
