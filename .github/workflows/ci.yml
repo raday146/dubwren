@@ -1,0 +1,85 @@
+name: CI
+
+# macOS minutes cost ten times Linux ones: a job stays on macOS only if it has to.
+on:
+  # Manual only, to refresh the Rust cache on main: gh workflow run CI --ref main
+  workflow_dispatch:
+  pull_request:
+    # Root docs only: the .md files under resources/ ship with the app and are tested.
+    paths-ignore: ['*.md', 'docs/**']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # Rust and engine share one macOS runner (the engine's tests run the fetched ffmpeg, a macOS
+  # binary). The id stays `rust`: rust-cache keys on it.
+  rust:
+    name: rust + engine
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: extractions/setup-just@v2
+      - uses: astral-sh/setup-uv@v5
+      - name: Install pinned Rust toolchain (rust-toolchain.toml)
+        run: rustup show active-toolchain || rustup toolchain install
+      - uses: Swatinem/rust-cache@v2
+      - run: just lint-rust
+      - run: just test-rust
+      - run: just check-release
+      - run: cd engine && uv sync --frozen
+        if: success() || failure()
+      - run: just lint-engine
+        if: success() || failure()
+      # Not `test-engine`: the WASM build and the wasmtime parity test run on Linux (`test-kernels`).
+      - run: just test-engine-core
+        if: success() || failure()
+
+  ui:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: extractions/setup-just@v2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: just lint-ui
+      - run: just test-ui
+      # Audio tests run here rather than in a job of their own: it is rounded up to a minute.
+      - run: npx playwright install --with-deps --only-shell chromium
+        working-directory: ui
+      # The parity test renders with the real engine (`uv run` from engine/), on Linux like the rest.
+      - uses: astral-sh/setup-uv@v5
+      # The engine's environment builds the dsp-kernels extension (cargo) and the WASM build is
+      # compared with it, on Linux (SPEC §4.8.13).
+      - run: rustup show active-toolchain || rustup toolchain install
+      - run: just test-kernels
+      - run: just test-audio
+
+  contracts:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: extractions/setup-just@v2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: just lint-contracts
+      - run: just test-contracts
+
+  scripts:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: extractions/setup-just@v2
+      - run: just lint-paths
+      - run: just test-scripts
+      - run: just test-resources

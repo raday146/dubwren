@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "raw",
+  "version": "1.0.0",
+  "name": "Raw Stems",
+  "description": "The four separated stems, unprocessed.",
+  "builtIn": true,
+  "separation": { "model": "htdemucs", "needs": ["drums", "bass", "vocals", "other"] },
+  "outputs": [
+    { "stem": "drums", "role": "main", "chain": [] },
+    { "stem": "bass", "role": "main", "chain": [] },
+    { "stem": "vocals", "role": "main", "chain": [] },
+    { "stem": "other", "role": "main", "chain": [] }
+  ],
+  "stemLink": { "enabled": false, "maxPeakDbfs": -0.3 }
+}

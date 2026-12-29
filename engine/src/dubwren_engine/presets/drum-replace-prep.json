@@ -1,0 +1,63 @@
+{
+  "schemaVersion": 1,
+  "id": "drum-replace-prep",
+  "version": "1.0.0",
+  "name": "Drum Replacement Prep",
+  "description": "Removes the AI drums and prepares the rest of the track for your own drums.",
+  "builtIn": true,
+  "separation": { "model": "htdemucs", "needs": ["drums"] },
+  "derive": [{ "name": "no_drums", "method": "minus" }],
+  "outputs": [
+    {
+      "stem": "no_drums",
+      "role": "main",
+      "chain": [
+        { "op": "highpass", "freqHz": 30, "slope": 24 },
+        { "op": "peq", "freqHz": 70, "q": 1.0, "gainDb": -2.0, "channels": "both" },
+        { "op": "monoBass", "belowHz": 120 },
+        { "op": "saturate", "driveDb": 1.5, "mixPct": 20 }
+      ]
+    },
+    { "stem": "drums", "role": "guide", "chain": [] }
+  ],
+  "stemLink": { "enabled": true, "maxPeakDbfs": -0.3 },
+  "params": {
+    "method": {
+      "label": "No-drums source",
+      "targets": [{ "pointer": "/derive/0/method" }],
+      "kind": "enum",
+      "options": ["minus", "add"],
+      "default": "minus"
+    },
+    "kickRoom": {
+      "label": "Room for kick",
+      "targets": [{ "pointer": "/outputs/0/chain/1/gainDb" }],
+      "kind": "number",
+      "min": -6,
+      "max": 0,
+      "step": 0.5,
+      "unit": "dB",
+      "default": -2.0
+    },
+    "monoBelow": {
+      "label": "Mono bass below",
+      "targets": [{ "pointer": "/outputs/0/chain/2/belowHz" }],
+      "kind": "number",
+      "min": 60,
+      "max": 200,
+      "step": 5,
+      "unit": "Hz",
+      "default": 120
+    },
+    "warmth": {
+      "label": "Tape warmth",
+      "targets": [{ "pointer": "/outputs/0/chain/3/mixPct" }],
+      "kind": "number",
+      "min": 0,
+      "max": 60,
+      "step": 5,
+      "unit": "%",
+      "default": 20
+    }
+  }
+}

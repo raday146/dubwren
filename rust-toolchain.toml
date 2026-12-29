@@ -1,0 +1,5 @@
+[toolchain]
+channel = "stable"
+components = ["rustfmt", "clippy"]
+# dsp-kernels, for the AudioWorklet (SPEC §4.8.13).
+targets = ["wasm32-unknown-unknown"]

@@ -1,0 +1,12 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "S1 Web Audio sync",
+  "version": "0.0.0",
+  "identifier": "io.github.raday146.dubwren.spike-s1",
+  "build": { "frontendDist": "../out/dist" },
+  "app": {
+    "windows": [{ "title": "S1 Web Audio sync", "width": 1000, "height": 700 }],
+    "security": { "csp": null, "assetProtocol": { "enable": true, "scope": [] } }
+  },
+  "bundle": { "active": false, "icon": ["../../../src-tauri/icons/icon.png"] }
+}

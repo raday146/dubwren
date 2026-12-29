@@ -1,0 +1,285 @@
+{
+  "description": "The Master Presets (SPEC 4.7.2). Read by the engine (its copy is kept identical by a test) and the UI. A list holds every released version of a sound, newest last: to retune one, add a version and never edit or remove a released one, because songs store the version they started from.",
+  "default": {
+    "presetId": "warm",
+    "loudnessTarget": -14
+  },
+  "presets": {
+    "safe": [
+      {
+        "version": "1.0.0",
+        "settings": {
+          "inputTrimDb": 0,
+          "saturation": {
+            "enabled": true,
+            "type": "tape",
+            "driveDb": 1.5,
+            "mixPct": 20,
+            "toneDb": 0,
+            "autoGain": true
+          },
+          "wowFlutter": {
+            "enabled": false,
+            "wowCents": 0,
+            "wowHz": 0.5,
+            "flutterCents": 0.5,
+            "flutterHz": 6,
+            "drift": 0.2
+          },
+          "stereo": {
+            "enabled": true,
+            "asymDb": 0.1,
+            "asymDelaySamples": 0,
+            "widthPct": 100,
+            "consoleTolerance": {
+              "enabled": false,
+              "amountPct": 30,
+              "seed": 1
+            }
+          },
+          "gainDrift": {
+            "enabled": false,
+            "depthDb": 0,
+            "periodSec": 8
+          },
+          "limiter": {
+            "ceilingDbtp": -1,
+            "releaseMs": 100
+          }
+        }
+      },
+      {
+        "version": "2.0.0",
+        "settings": {
+          "inputTrimDb": 0,
+          "saturation": {
+            "enabled": true,
+            "type": "tape",
+            "driveDb": 1,
+            "mixPct": 15,
+            "toneDb": 0,
+            "autoGain": true
+          },
+          "shelves": {
+            "lowDb": 0,
+            "lowHz": 200,
+            "highDb": 0,
+            "highHz": 5000
+          },
+          "wowFlutter": {
+            "enabled": false,
+            "wowCents": 0,
+            "wowHz": 0.5,
+            "flutterCents": 0.5,
+            "flutterHz": 6,
+            "drift": 0.2
+          },
+          "stereo": {
+            "enabled": true,
+            "asymDb": 0,
+            "asymDelaySamples": 0,
+            "widthPct": 100,
+            "consoleTolerance": {
+              "enabled": false,
+              "amountPct": 30,
+              "seed": 1
+            }
+          },
+          "gainDrift": {
+            "enabled": false,
+            "depthDb": 0,
+            "periodSec": 8
+          },
+          "limiter": {
+            "ceilingDbtp": -1,
+            "releaseMs": 100
+          }
+        }
+      }
+    ],
+    "warm": [
+      {
+        "version": "1.0.0",
+        "settings": {
+          "inputTrimDb": 0,
+          "saturation": {
+            "enabled": true,
+            "type": "tube",
+            "driveDb": 3,
+            "mixPct": 35,
+            "toneDb": 0,
+            "autoGain": true
+          },
+          "wowFlutter": {
+            "enabled": true,
+            "wowCents": 2,
+            "wowHz": 0.5,
+            "flutterCents": 0.5,
+            "flutterHz": 6,
+            "drift": 0.2
+          },
+          "stereo": {
+            "enabled": true,
+            "asymDb": 0.15,
+            "asymDelaySamples": 0,
+            "widthPct": 105,
+            "consoleTolerance": {
+              "enabled": false,
+              "amountPct": 30,
+              "seed": 1
+            }
+          },
+          "gainDrift": {
+            "enabled": true,
+            "depthDb": 0.2,
+            "periodSec": 8
+          },
+          "limiter": {
+            "ceilingDbtp": -1,
+            "releaseMs": 100
+          }
+        }
+      },
+      {
+        "version": "2.0.0",
+        "settings": {
+          "inputTrimDb": 0,
+          "saturation": {
+            "enabled": true,
+            "type": "tape",
+            "driveDb": 2,
+            "mixPct": 50,
+            "toneDb": 0,
+            "autoGain": true
+          },
+          "shelves": {
+            "lowDb": 2,
+            "lowHz": 200,
+            "highDb": -4,
+            "highHz": 5000
+          },
+          "wowFlutter": {
+            "enabled": false,
+            "wowCents": 0,
+            "wowHz": 0.5,
+            "flutterCents": 0.5,
+            "flutterHz": 6,
+            "drift": 0.2
+          },
+          "stereo": {
+            "enabled": true,
+            "asymDb": 0,
+            "asymDelaySamples": 0,
+            "widthPct": 112,
+            "consoleTolerance": {
+              "enabled": false,
+              "amountPct": 30,
+              "seed": 1
+            }
+          },
+          "gainDrift": {
+            "enabled": false,
+            "depthDb": 0,
+            "periodSec": 8
+          },
+          "limiter": {
+            "ceilingDbtp": -1,
+            "releaseMs": 100
+          }
+        }
+      }
+    ],
+    "vintage": [
+      {
+        "version": "1.0.0",
+        "settings": {
+          "inputTrimDb": 0,
+          "saturation": {
+            "enabled": true,
+            "type": "tape",
+            "driveDb": 5,
+            "mixPct": 50,
+            "toneDb": -1.5,
+            "autoGain": true
+          },
+          "wowFlutter": {
+            "enabled": true,
+            "wowCents": 5,
+            "wowHz": 0.4,
+            "flutterCents": 1.5,
+            "flutterHz": 7,
+            "drift": 0.35
+          },
+          "stereo": {
+            "enabled": true,
+            "asymDb": 0.25,
+            "asymDelaySamples": 0,
+            "widthPct": 100,
+            "consoleTolerance": {
+              "enabled": false,
+              "amountPct": 30,
+              "seed": 1
+            }
+          },
+          "gainDrift": {
+            "enabled": true,
+            "depthDb": 0.3,
+            "periodSec": 6
+          },
+          "limiter": {
+            "ceilingDbtp": -1,
+            "releaseMs": 150
+          }
+        }
+      },
+      {
+        "version": "2.0.0",
+        "settings": {
+          "inputTrimDb": 0,
+          "saturation": {
+            "enabled": true,
+            "type": "tape",
+            "driveDb": 3,
+            "mixPct": 50,
+            "toneDb": 0,
+            "autoGain": true
+          },
+          "shelves": {
+            "lowDb": 1,
+            "lowHz": 200,
+            "highDb": -9,
+            "highHz": 3500
+          },
+          "wowFlutter": {
+            "enabled": true,
+            "wowCents": 8,
+            "wowHz": 0.6,
+            "flutterCents": 0,
+            "flutterHz": 7,
+            "drift": 0
+          },
+          "stereo": {
+            "enabled": true,
+            "asymDb": 0,
+            "asymDelaySamples": 0,
+            "widthPct": 75,
+            "consoleTolerance": {
+              "enabled": false,
+              "amountPct": 30,
+              "seed": 1
+            }
+          },
+          "gainDrift": {
+            "enabled": true,
+            "depthDb": 0.6,
+            "periodSec": 6
+          },
+          "limiter": {
+            "ceilingDbtp": -1,
+            "releaseMs": 100
+          }
+        }
+      }
+    ]
+  }
+}

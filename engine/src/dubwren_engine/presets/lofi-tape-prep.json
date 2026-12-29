@@ -1,0 +1,87 @@
+{
+  "schemaVersion": 1,
+  "id": "lofi-tape-prep",
+  "version": "1.0.0",
+  "name": "Lo-Fi Tape Prep",
+  "description": "Rolls off the highs and adds tape warmth to each stem, ready to sample.",
+  "builtIn": true,
+  "separation": { "model": "htdemucs", "needs": ["drums", "bass", "vocals", "other"] },
+  "outputs": [
+    {
+      "stem": "drums",
+      "role": "main",
+      "chain": [
+        { "op": "lowpass", "freqHz": 12000, "slope": 12, "enabled": false },
+        { "op": "saturate", "driveDb": 2, "mixPct": 30, "enabled": false }
+      ]
+    },
+    {
+      "stem": "bass",
+      "role": "main",
+      "chain": [
+        { "op": "highpass", "freqHz": 30, "slope": 24 },
+        { "op": "saturate", "driveDb": 1.5, "mixPct": 20 }
+      ]
+    },
+    {
+      "stem": "other",
+      "role": "main",
+      "chain": [
+        { "op": "lowpass", "freqHz": 9000, "slope": 12 },
+        { "op": "shelf", "kind": "high", "freqHz": 6000, "gainDb": -1.5 },
+        { "op": "saturate", "driveDb": 1.5, "mixPct": 25 }
+      ]
+    },
+    {
+      "stem": "vocals",
+      "role": "main",
+      "chain": [{ "op": "lowpass", "freqHz": 11000, "slope": 12, "enabled": false }]
+    }
+  ],
+  "stemLink": { "enabled": true, "maxPeakDbfs": -0.3 },
+  "params": {
+    "rolloff": {
+      "label": "Roll-off",
+      "targets": [
+        { "pointer": "/outputs/2/chain/0/freqHz" },
+        { "pointer": "/outputs/0/chain/0/freqHz", "map": { "mul": 1.33 } },
+        { "pointer": "/outputs/3/chain/0/freqHz", "map": { "mul": 1.22 } }
+      ],
+      "kind": "number",
+      "min": 6000,
+      "max": 15000,
+      "step": 500,
+      "unit": "Hz",
+      "default": 9000
+    },
+    "warmth": {
+      "label": "Warmth",
+      "targets": [
+        { "pointer": "/outputs/2/chain/2/mixPct" },
+        { "pointer": "/outputs/1/chain/1/mixPct", "map": { "mul": 0.8 } },
+        { "pointer": "/outputs/0/chain/1/mixPct", "map": { "mul": 1.2 } }
+      ],
+      "kind": "number",
+      "min": 0,
+      "max": 60,
+      "step": 5,
+      "unit": "%",
+      "default": 25
+    },
+    "drumTape": {
+      "label": "Drum tape character",
+      "targets": [
+        { "pointer": "/outputs/0/chain/0/enabled" },
+        { "pointer": "/outputs/0/chain/1/enabled" }
+      ],
+      "kind": "boolean",
+      "default": false
+    },
+    "vocalsRolloff": {
+      "label": "Include vocals in roll-off",
+      "targets": [{ "pointer": "/outputs/3/chain/0/enabled" }],
+      "kind": "boolean",
+      "default": false
+    }
+  }
+}

@@ -1,0 +1,1268 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "type": "number",
+      "const": 7
+    },
+    "id": {
+      "type": "string"
+    },
+    "name": {
+      "type": "string"
+    },
+    "sampleRate": {
+      "type": "number",
+      "const": 44100
+    },
+    "bpm": {
+      "type": "object",
+      "properties": {
+        "value": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "description": "`null` until a tempo is estimated or typed.",
+          "exclusiveMinimum": 0
+        },
+        "source": {
+          "type": "string",
+          "enum": [
+            "estimated",
+            "user"
+          ]
+        },
+        "firstBeatSec": {
+          "type": "number",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "value",
+        "source",
+        "firstBeatSec"
+      ],
+      "additionalProperties": false
+    },
+    "source": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string"
+        },
+        "sha256": {
+          "type": "string"
+        },
+        "durationSec": {
+          "type": "number",
+          "minimum": 0
+        },
+        "lufsI": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "description": "`null` for silence."
+        }
+      },
+      "required": [
+        "path",
+        "sha256",
+        "durationSec",
+        "lufsI"
+      ],
+      "additionalProperties": false
+    },
+    "separation": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "stemsKey": {
+              "type": "string"
+            },
+            "model": {
+              "type": "string",
+              "enum": [
+                "htdemucs",
+                "htdemucs_6s",
+                "htdemucs_ft"
+              ]
+            },
+            "stemCount": {
+              "$ref": "#/definitions/StemCount",
+              "description": "6 if and only if the model is `htdemucs_6s`."
+            }
+          },
+          "required": [
+            "stemsKey",
+            "model",
+            "stemCount"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "prep": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/AppliedPrep"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "hybridBus": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/HybridBus"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "`null` is a project without a Hybrid Bus: it behaves exactly as in M2."
+    },
+    "sections": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/Section"
+      }
+    },
+    "view": {
+      "type": "object",
+      "properties": {
+        "grid": {
+          "type": "object",
+          "properties": {
+            "mode": {
+              "type": "string",
+              "enum": [
+                "bars",
+                "time",
+                "off"
+              ]
+            },
+            "bars": {
+              "type": "number",
+              "enum": [
+                1,
+                2,
+                4,
+                8,
+                16
+              ]
+            },
+            "seconds": {
+              "type": "number",
+              "enum": [
+                5,
+                10,
+                15,
+                30
+              ]
+            }
+          },
+          "required": [
+            "mode",
+            "bars",
+            "seconds"
+          ],
+          "additionalProperties": false
+        },
+        "showLoudnessLane": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "grid",
+        "showLoudnessLane"
+      ],
+      "additionalProperties": false
+    },
+    "tracks": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/Track"
+      },
+      "description": "Stems first, then aux layers."
+    },
+    "master": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/MasterChain"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "`null`: never mastered, so the newest Warm at -14 LUFS."
+    },
+    "export": {
+      "$ref": "#/definitions/ExportSettings"
+    },
+    "updatedAt": {
+      "type": "string",
+      "description": "ISO 8601; also the revision a save must be based on."
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "id",
+    "name",
+    "sampleRate",
+    "bpm",
+    "source",
+    "separation",
+    "prep",
+    "hybridBus",
+    "sections",
+    "view",
+    "tracks",
+    "master",
+    "export",
+    "updatedAt"
+  ],
+  "additionalProperties": false,
+  "definitions": {
+    "StemCount": {
+      "type": "number",
+      "enum": [
+        4,
+        6
+      ]
+    },
+    "AppliedPrep": {
+      "type": "object",
+      "properties": {
+        "presetId": {
+          "type": "string"
+        },
+        "presetVersion": {
+          "type": "string"
+        },
+        "presetHash": {
+          "type": "string"
+        },
+        "params": {
+          "type": "object",
+          "additionalProperties": {
+            "type": [
+              "number",
+              "boolean",
+              "string"
+            ]
+          }
+        },
+        "quality": {
+          "$ref": "#/definitions/Quality"
+        }
+      },
+      "required": [
+        "presetId",
+        "presetVersion",
+        "presetHash",
+        "params",
+        "quality"
+      ],
+      "additionalProperties": false,
+      "description": "What made the project's stems (SPEC §4.8.8)."
+    },
+    "Quality": {
+      "type": "string",
+      "enum": [
+        "standard",
+        "high"
+      ]
+    },
+    "HybridBus": {
+      "type": "object",
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "members": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Track ids routed into the bus."
+        },
+        "keyTrackId": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "The drum loop: sidechain key and Auto-Match subject."
+        },
+        "duckTargetIds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "inserts": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/definitions/BusInsert"
+          }
+        },
+        "duck": {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "type": "boolean"
+            },
+            "depthDb": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 4
+            },
+            "crossoverHz": {
+              "type": "number",
+              "minimum": 80,
+              "maximum": 250
+            },
+            "releaseMs": {
+              "type": "number",
+              "minimum": 40,
+              "maximum": 400
+            },
+            "lookaheadMs": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 10
+            },
+            "controlFile": {
+              "type": "string",
+              "description": "Project-relative (not absolute, no `..` segment); the precomputed duck curve. The pattern is a list of non-empty segments, none of them `.` or `..`, written without lookahead because Pydantic's regex engine has none.",
+              "pattern": "^(?:[^/.][^/]*|\\.[^/.][^/]*|\\.\\.[^/]+)(?:/(?:[^/.][^/]*|\\.[^/.][^/]*|\\.\\.[^/]+))*$"
+            }
+          },
+          "required": [
+            "enabled",
+            "depthDb",
+            "crossoverHz",
+            "releaseMs",
+            "lookaheadMs"
+          ],
+          "additionalProperties": false
+        },
+        "room": {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "type": "boolean"
+            },
+            "irId": {
+              "type": "string",
+              "enum": [
+                "small-room-a",
+                "small-room-b",
+                "booth"
+              ]
+            },
+            "sends": {
+              "type": "object",
+              "additionalProperties": {
+                "$ref": "#/definitions/SendDb"
+              },
+              "description": "Per member."
+            },
+            "returnDb": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "enabled",
+            "irId",
+            "sends",
+            "returnDb"
+          ],
+          "additionalProperties": false
+        },
+        "glue": {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "type": "boolean"
+            },
+            "thresholdDb": {
+              "type": "number",
+              "minimum": -40,
+              "maximum": 0
+            },
+            "ratio": {
+              "type": "number",
+              "minimum": 1.5,
+              "maximum": 4
+            },
+            "kneeDb": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 12
+            },
+            "attackMs": {
+              "type": "number",
+              "minimum": 5,
+              "maximum": 50
+            },
+            "releaseMs": {
+              "type": "number",
+              "minimum": 50,
+              "maximum": 600
+            },
+            "makeupDb": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 6
+            },
+            "mixPct": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            }
+          },
+          "required": [
+            "enabled",
+            "thresholdDb",
+            "ratio",
+            "kneeDb",
+            "attackMs",
+            "releaseMs",
+            "makeupDb",
+            "mixPct"
+          ],
+          "additionalProperties": false
+        },
+        "touched": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Root-relative JSON Pointers the user edited by hand; Auto-Match leaves them alone."
+        },
+        "autoMatch": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/AutoMatchRecord"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "enabled",
+        "members",
+        "keyTrackId",
+        "duckTargetIds",
+        "inserts",
+        "duck",
+        "room",
+        "glue",
+        "touched",
+        "autoMatch"
+      ],
+      "additionalProperties": false,
+      "description": "The mixer-stage bus for the drop-in drum workflow (SPEC §4.8.13)."
+    },
+    "BusInsert": {
+      "type": "object",
+      "properties": {
+        "bandwidth": {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "type": "boolean"
+            },
+            "freqHz": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "description": "`null` is off.",
+              "minimum": 8000,
+              "maximum": 20000
+            },
+            "slope": {
+              "type": "number",
+              "enum": [
+                12,
+                24
+              ]
+            }
+          },
+          "required": [
+            "enabled",
+            "freqHz",
+            "slope"
+          ],
+          "additionalProperties": false
+        },
+        "tone": {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "type": "boolean"
+            },
+            "lowGainDb": {
+              "type": "number",
+              "minimum": -3,
+              "maximum": 3
+            },
+            "highGainDb": {
+              "type": "number",
+              "minimum": -3,
+              "maximum": 3
+            }
+          },
+          "required": [
+            "enabled",
+            "lowGainDb",
+            "highGainDb"
+          ],
+          "additionalProperties": false
+        },
+        "autoGainDb": {
+          "type": "number",
+          "description": "Written by Auto-Match.",
+          "minimum": -12,
+          "maximum": 12
+        },
+        "balanceDb": {
+          "type": "number",
+          "minimum": -6,
+          "maximum": 6
+        },
+        "sat": {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "type": "boolean"
+            },
+            "driveDb": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 6
+            },
+            "mixPct": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 60
+            }
+          },
+          "required": [
+            "enabled",
+            "driveDb",
+            "mixPct"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false,
+      "description": "What one Hybrid Bus member gets before the bus (SPEC §4.8.13 module table)."
+    },
+    "SendDb": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "description": "A room send in dB. `null` is −∞.",
+      "maximum": 0
+    },
+    "AutoMatchRecord": {
+      "type": "object",
+      "properties": {
+        "version": {
+          "type": "number",
+          "const": 1
+        },
+        "ranAt": {
+          "type": "string",
+          "description": "ISO 8601."
+        },
+        "inputsHash": {
+          "type": "string"
+        },
+        "values": {
+          "type": "object",
+          "additionalProperties": {
+            "type": [
+              "number",
+              "string",
+              "boolean",
+              "null"
+            ]
+          },
+          "description": "Root-relative JSON Pointer to the value it wrote; a flag (`enabled`) is a boolean."
+        },
+        "alignment": {
+          "type": "object",
+          "properties": {
+            "offsetSec": {
+              "type": "number"
+            },
+            "alternatives": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            }
+          },
+          "required": [
+            "offsetSec",
+            "alternatives"
+          ],
+          "additionalProperties": false
+        },
+        "swing": {
+          "type": "object",
+          "properties": {
+            "grid": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "enum": [
+                "8th",
+                "16th",
+                null
+              ]
+            },
+            "guidePct": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "loopPct": {
+              "type": [
+                "number",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "grid",
+            "guidePct",
+            "loopPct"
+          ],
+          "additionalProperties": false
+        },
+        "warnings": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "E.g. `swing-mismatch`, `not-enough-onsets`, `tempo-mismatch`."
+        }
+      },
+      "required": [
+        "version",
+        "ranAt",
+        "inputsHash",
+        "values",
+        "alignment",
+        "swing",
+        "warnings"
+      ],
+      "additionalProperties": false,
+      "description": "What Auto-Match last did, so the UI can tell when its inputs have changed (SPEC §4.8.13)."
+    },
+    "Section": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "startSec": {
+          "type": "number",
+          "minimum": 0
+        },
+        "color": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "startSec",
+        "color"
+      ],
+      "additionalProperties": false,
+      "description": "Ends where the next one begins."
+    },
+    "Track": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "stem",
+            "aux"
+          ]
+        },
+        "name": {
+          "type": "string"
+        },
+        "file": {
+          "type": "string",
+          "description": "Project-relative; for a stem track always the unprocessed stem."
+        },
+        "variant": {
+          "type": "string",
+          "enum": [
+            "raw",
+            "prepped"
+          ],
+          "description": "Which file the mixer plays."
+        },
+        "preppedFile": {
+          "type": "string"
+        },
+        "color": {
+          "type": "string",
+          "description": "A design token name, e.g. `stem.drums`."
+        },
+        "trimDb": {
+          "type": "number",
+          "minimum": -60,
+          "maximum": 12
+        },
+        "faderDb": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "description": "`null` is −∞.",
+          "maximum": 6
+        },
+        "pan": {
+          "type": "number",
+          "minimum": -1,
+          "maximum": 1
+        },
+        "hpf": {
+          "$ref": "#/definitions/HighPass"
+        },
+        "lpf": {
+          "$ref": "#/definitions/LowPass"
+        },
+        "mute": {
+          "type": "boolean"
+        },
+        "solo": {
+          "type": "boolean"
+        },
+        "offsetSec": {
+          "type": "number",
+          "description": "Stems: always 0.",
+          "minimum": 0
+        },
+        "loop": {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "type": "boolean"
+            },
+            "startSec": {
+              "type": "number"
+            },
+            "endSec": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "enabled"
+          ],
+          "additionalProperties": false
+        },
+        "drumLoop": {
+          "$ref": "#/definitions/DrumLoop",
+          "description": "Set only on the drum loop's aux track (v4)."
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "name",
+        "file",
+        "variant",
+        "color",
+        "trimDb",
+        "faderDb",
+        "pan",
+        "hpf",
+        "lpf",
+        "mute",
+        "solo",
+        "offsetSec",
+        "loop"
+      ],
+      "additionalProperties": false
+    },
+    "HighPass": {
+      "type": "object",
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "freqHz": {
+          "type": "number",
+          "minimum": 20,
+          "maximum": 2000
+        }
+      },
+      "required": [
+        "enabled",
+        "freqHz"
+      ],
+      "additionalProperties": false
+    },
+    "LowPass": {
+      "type": "object",
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "freqHz": {
+          "type": "number",
+          "minimum": 200,
+          "maximum": 20000
+        }
+      },
+      "required": [
+        "enabled",
+        "freqHz"
+      ],
+      "additionalProperties": false
+    },
+    "DrumLoop": {
+      "type": "object",
+      "properties": {
+        "guideTrackId": {
+          "type": "string",
+          "description": "The drums stem track the loop is aligned against."
+        },
+        "align": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "lagSec": {
+                  "type": "number"
+                },
+                "confidence": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "method": {
+                  "type": "string",
+                  "enum": [
+                    "auto",
+                    "manual"
+                  ]
+                },
+                "alternatives": {
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  }
+                }
+              },
+              "required": [
+                "lagSec",
+                "confidence",
+                "method",
+                "alternatives"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "`null` until the loop has been aligned or moved by hand; `lagSec`, the base that the nudge starts from, counts as 0 while it is."
+        },
+        "nudgeMs": {
+          "type": "number",
+          "description": "The track's `offsetSec` is `align.lagSec + nudgeMs / 1000`.",
+          "minimum": -50,
+          "maximum": 50
+        },
+        "loopBpm": {
+          "type": "number",
+          "description": "The loop's own tempo as measured on load (SPEC §4.8.11 step 2); absent when it could not be.",
+          "exclusiveMinimum": 0
+        },
+        "seam": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "mode": {
+                  "type": "string",
+                  "const": "crossfade"
+                },
+                "samples": {
+                  "type": "number",
+                  "const": 662
+                }
+              },
+              "required": [
+                "mode",
+                "samples"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "mode": {
+                  "type": "string",
+                  "const": "fade"
+                },
+                "samples": {
+                  "type": "number",
+                  "const": 220
+                }
+              },
+              "required": [
+                "mode",
+                "samples"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        }
+      },
+      "required": [
+        "guideTrackId",
+        "align",
+        "nudgeMs",
+        "seam"
+      ],
+      "additionalProperties": false,
+      "description": "The drop-in drum loop on its aux track (SPEC §4.8.14)."
+    },
+    "MasterChain": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "presetId": {
+          "$ref": "#/definitions/MasterPresetId",
+          "description": "The sound the settings started from, and its version, for \"Changed\" and \"Reset\"."
+        },
+        "presetVersion": {
+          "type": "string"
+        },
+        "loudnessTarget": {
+          "type": [
+            "null",
+            "number"
+          ],
+          "enum": [
+            null,
+            -16,
+            -14
+          ],
+          "description": "Integrated LUFS; `null` is \"As it is\"."
+        },
+        "inputTrimDb": {
+          "type": "number",
+          "minimum": -12,
+          "maximum": 12
+        },
+        "saturation": {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "type": "boolean"
+            },
+            "type": {
+              "type": "string",
+              "enum": [
+                "tape",
+                "tube"
+              ]
+            },
+            "driveDb": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 9
+            },
+            "mixPct": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "toneDb": {
+              "type": "number",
+              "description": "Tape only: a high shelf at 10 kHz.",
+              "minimum": -3,
+              "maximum": 0
+            },
+            "autoGain": {
+              "type": "boolean",
+              "description": "Matches the module's output level to its input's, over the whole song."
+            }
+          },
+          "required": [
+            "enabled",
+            "type",
+            "driveDb",
+            "mixPct",
+            "toneDb",
+            "autoGain"
+          ],
+          "additionalProperties": false
+        },
+        "shelves": {
+          "type": "object",
+          "properties": {
+            "lowDb": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 3
+            },
+            "lowHz": {
+              "type": "number",
+              "minimum": 100,
+              "maximum": 500
+            },
+            "highDb": {
+              "type": "number",
+              "minimum": -9,
+              "maximum": 0
+            },
+            "highHz": {
+              "type": "number",
+              "minimum": 2000,
+              "maximum": 10000
+            }
+          },
+          "required": [
+            "lowDb",
+            "lowHz",
+            "highDb",
+            "highHz"
+          ],
+          "additionalProperties": false,
+          "description": "A low and a high shelf after saturation; absent in settings saved before v6: flat."
+        },
+        "wowFlutter": {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "type": "boolean"
+            },
+            "wowCents": {
+              "type": "number",
+              "description": "Peak pitch deviation.",
+              "minimum": 0,
+              "maximum": 12
+            },
+            "wowHz": {
+              "type": "number",
+              "minimum": 0.3,
+              "maximum": 1
+            },
+            "flutterCents": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 3
+            },
+            "flutterHz": {
+              "type": "number",
+              "minimum": 4,
+              "maximum": 10
+            },
+            "drift": {
+              "type": "number",
+              "description": "How far both rates wander: 1 is up to ±20 %.",
+              "minimum": 0,
+              "maximum": 1
+            }
+          },
+          "required": [
+            "enabled",
+            "wowCents",
+            "wowHz",
+            "flutterCents",
+            "flutterHz",
+            "drift"
+          ],
+          "additionalProperties": false
+        },
+        "stereo": {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "type": "boolean"
+            },
+            "asymDb": {
+              "type": "number",
+              "description": "Left over right.",
+              "minimum": 0,
+              "maximum": 0.3
+            },
+            "asymDelaySamples": {
+              "type": "integer",
+              "description": "How much later the right channel is.",
+              "minimum": 0,
+              "maximum": 3
+            },
+            "widthPct": {
+              "type": "number",
+              "minimum": 70,
+              "maximum": 130
+            },
+            "consoleTolerance": {
+              "type": "object",
+              "properties": {
+                "enabled": {
+                  "type": "boolean"
+                },
+                "amountPct": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 100
+                },
+                "seed": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 4294967295
+                }
+              },
+              "required": [
+                "enabled",
+                "amountPct",
+                "seed"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "enabled",
+            "asymDb",
+            "asymDelaySamples",
+            "widthPct",
+            "consoleTolerance"
+          ],
+          "additionalProperties": false
+        },
+        "gainDrift": {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "type": "boolean"
+            },
+            "depthDb": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "periodSec": {
+              "type": "number",
+              "minimum": 4,
+              "maximum": 16
+            }
+          },
+          "required": [
+            "enabled",
+            "depthDb",
+            "periodSec"
+          ],
+          "additionalProperties": false
+        },
+        "limiter": {
+          "type": "object",
+          "properties": {
+            "ceilingDbtp": {
+              "type": "number",
+              "description": "A finished song never goes above -1 dBTP.",
+              "minimum": -6,
+              "maximum": -1
+            },
+            "releaseMs": {
+              "type": "number",
+              "minimum": 50,
+              "maximum": 200
+            }
+          },
+          "required": [
+            "ceilingDbtp",
+            "releaseMs"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "gainDrift",
+        "inputTrimDb",
+        "limiter",
+        "loudnessTarget",
+        "presetId",
+        "presetVersion",
+        "saturation",
+        "stereo",
+        "wowFlutter"
+      ],
+      "description": "The song's own mastering (v5): full settings, so a retuned sound never changes the song."
+    },
+    "MasterPresetId": {
+      "type": "string",
+      "enum": [
+        "safe",
+        "warm",
+        "vintage"
+      ],
+      "description": "The three sounds; their values are in `contracts/master-presets.json`."
+    },
+    "ExportSettings": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string"
+        },
+        "artist": {
+          "type": "string"
+        },
+        "album": {
+          "type": "string"
+        },
+        "genre": {
+          "type": "string"
+        },
+        "year": {
+          "type": "string"
+        },
+        "track": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "title",
+        "artist"
+      ],
+      "additionalProperties": false,
+      "description": "Written into an exported file when filled in (v5, SPEC §4.7.5). All but title and artist are v7, and are not there until the user types in them."
+    }
+  },
+  "title": "ProjectDocument"
+}

@@ -1,0 +1,78 @@
+# ── macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+
+# ── Editors / AI tools
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.swp
+.claude/settings.local.json
+.claude/worktrees/
+
+# ── Env & signing secrets (never commit)
+.env
+.env.*
+!.env.example
+*.p12
+*.p8
+*.cer
+*.mobileprovision
+
+# ── Rust / Tauri
+**/target/
+*.rs.bk
+src-tauri/gen/schemas/
+# sidecar binaries (ffmpeg, ffprobe, uv, engine) are fetched/built by scripts/
+src-tauri/binaries/
+
+# ── Node / Vite
+node_modules/
+ui/dist/
+ui/src/licenses/generated.json
+.vite/
+*.tsbuildinfo
+npm-debug.log*
+coverage/
+
+# ── Python / uv / PyInstaller (keep engine/*.spec: it is PyInstaller config)
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+*.egg-info/
+engine/build/
+engine/dist/
+
+# ── WASM (wasm-pack output)
+crates/*/pkg/
+
+# ── Local audio, renders & caches (user content is never committed)
+*.wav
+*.mp3
+*.flac
+*.aif
+*.aiff
+*.m4a
+*.ogg
+*.peaks
+separated/
+.dev-data/
+spikes/**/out/
+# exception: small licensed impulse responses that ship with the app (§4.8.13, §9)
+!resources/ir/**/*.wav
+!engine/src/dubwren_engine/ir/*.wav
+
+# ── Logs
+*.log
+logs/
+
+# Playwright (ui/e2e)
+ui/test-results/
+
+# License texts whose names look like audio files
+!resources/licenses/libsndfile/COPYING.*

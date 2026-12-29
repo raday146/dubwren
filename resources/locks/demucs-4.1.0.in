@@ -1,0 +1,9 @@
+# The separation engine inside the app. torch is the version whose stems are byte-identical to
+# those the maintainer's songs were made with; the others are what was tested with it.
+demucs==4.1.0
+# demucs 4.1.0 declares numpy only for Intel macs, but demucs/audio.py imports it unconditionally.
+numpy
+torch==2.15.0
+huggingface-hub==2.6.0
+filelock==4.4.1
+idna==3.21

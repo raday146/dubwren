@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "job-events",
+  "description": "Lets the main window listen for job://* events (SPEC.md Appendix A.2).",
+  "windows": ["main"],
+  "permissions": ["core:event:default"]
+}

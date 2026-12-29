@@ -1,0 +1,4 @@
+dist
+src/licenses/generated.json
+test-results
+src/mix/roomIrs.ts

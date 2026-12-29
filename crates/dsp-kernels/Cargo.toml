@@ -1,0 +1,19 @@
+[package]
+name = "dsp-kernels"
+version = "0.0.0"
+description = "Per-sample DSP kernels (SPEC.md §4.8.13): one source for the AudioWorklet (WASM) and the engine (PyO3)"
+edition = "2021"
+publish = false
+
+[lib]
+name = "dsp_kernels"
+crate-type = ["cdylib", "rlib"]
+
+[features]
+# The Python extension (built by maturin, see pyproject.toml).
+py = ["dep:pyo3"]
+
+[dependencies]
+# The same code gives the same bits on every OS and CPU (Spike S6); the platform's libm does not.
+libm = "0.2.16"
+pyo3 = { version = "0.30.1", features = ["extension-module", "abi3-py39"], optional = true }

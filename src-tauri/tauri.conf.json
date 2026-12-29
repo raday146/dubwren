@@ -1,0 +1,34 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Dubwren",
+  "version": "0.0.0",
+  "identifier": "io.github.raday146.dubwren",
+  "build": {
+    "frontendDist": "../ui/dist",
+    "devUrl": "http://localhost:1420",
+    "beforeDevCommand": "npm run dev -w @dubwren/ui",
+    "beforeBuildCommand": "npm run build -w @dubwren/ui"
+  },
+  "app": {
+    "windows": [
+      {
+        "width": 1200,
+        "height": 800,
+        "minWidth": 1024,
+        "minHeight": 700
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; connect-src ipc: asset:; object-src 'none'; base-uri 'none'; form-action 'none'",
+      "assetProtocol": { "enable": true, "scope": ["$AUDIO/Dubwren/Projects/**"] }
+    }
+  },
+  "bundle": {
+    "active": false,
+    "externalBin": ["binaries/ffmpeg", "binaries/ffprobe"],
+    "resources": {
+      "../resources/licenses/": "licenses/"
+    },
+    "icon": ["icons/32x32.png", "icons/128x128.png", "icons/128x128@2x.png", "icons/icon.icns"]
+  }
+}

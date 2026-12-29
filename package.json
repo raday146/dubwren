@@ -1,0 +1,17 @@
+{
+  "name": "dubwren",
+  "private": true,
+  "version": "0.0.0",
+  "workspaces": [
+    "contracts",
+    "ui"
+  ],
+  "scripts": {
+    "tauri": "tauri",
+    "dev:ui": "npm run dev -w @dubwren/ui",
+    "build:ui": "npm run build -w @dubwren/ui"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.0.0"
+  }
+}

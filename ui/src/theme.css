@@ -1,0 +1,3108 @@
+/* Dark studio theme (SPEC §5.4). A light theme adds its own `data-theme` block. */
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg-0: #0e0f11;
+  --bg-1: #15171a;
+  --bg-2: #1c1f23;
+  --line: #2a2e33;
+  /* The edge of a control, which has to show (3:1); --line only divides. */
+  --line-strong: #6b7079;
+  --text-1: #e8e6e3;
+  --text-2: #a3a09b;
+  --accent: #e8b04b;
+  /* Text on the accent, the same in both looks. */
+  --on-accent: #0e0f11;
+  --danger: #e5484d;
+  --ok: #5bb98c;
+  --stem-drums: #e07a5f;
+  --stem-bass: #8e7cc3;
+  --stem-vocals: #e8a5b8;
+  --stem-other: #6fb3a8;
+  --stem-guitar: #c9a86a;
+  --stem-piano: #8fb3d9;
+  --stem-aux: #9dbf7a;
+  /* A pressed Mute: neutral, so it never passes for Solo or the primary action. */
+  --mute: #a3a09b;
+  /* A stem that is not heard: its waveform fades, and the row says why in words. */
+  --silent-opacity: 0.35;
+  /* Laid over the audio that has not played yet: --bg-1, half through. */
+  --unplayed-veil: rgb(21 23 26 / 0.5);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+body {
+  margin: 0;
+  padding: 24px;
+  background: var(--bg-0);
+  color: var(--text-1);
+  font:
+    13px/1.5 Inter,
+    system-ui,
+    sans-serif;
+}
+
+#root {
+  max-width: 960px;
+  margin: 0 auto;
+}
+
+h1 {
+  font-size: 24px;
+  margin: 0;
+}
+
+h2 {
+  font-size: 15px;
+}
+
+h3 {
+  font-size: 13px;
+}
+
+small,
+output {
+  color: var(--text-2);
+  font-size: 12px;
+}
+
+code,
+pre,
+output,
+.num,
+input[type="number"] {
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+pre {
+  max-height: 240px;
+  overflow: auto;
+  background: var(--bg-1);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 12px;
+  font-size: 11px;
+}
+
+/* Controls */
+
+button,
+input:not([type="radio"], [type="checkbox"], [type="range"]),
+select,
+textarea {
+  font: inherit;
+  color: var(--text-1);
+  background: var(--bg-2);
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  padding: 4px 12px;
+}
+
+input[type="number"] {
+  width: 96px;
+}
+
+input[type="radio"],
+input[type="checkbox"],
+input[type="range"] {
+  accent-color: var(--accent);
+}
+
+button + button {
+  margin-left: 8px;
+}
+
+button {
+  cursor: pointer;
+  transition:
+    background-color 150ms ease-out,
+    border-color 150ms ease-out,
+    transform 150ms ease-out;
+}
+
+button:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+button:hover:not(:disabled) {
+  border-color: var(--text-2);
+}
+
+button:disabled {
+  cursor: default;
+  opacity: 0.45;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* The lobby look (§5.4): opening, Library, Settings and Licenses. It gives
+   the studio's tokens other values, so every component inside follows. The rules stand before
+   the primary and danger buttons, which keep their own colours in both looks. */
+.lobby {
+  --bg-0: #1c1b2e;
+  --bg-1: #282741;
+  --bg-2: #282741;
+  --line: #3b3958;
+  --line-strong: #837da0;
+  --text-1: #f6eee3;
+  --text-2: #b9b3c9;
+  --danger: #ff8f93;
+  --ok: #8fddb4;
+  background: var(--bg-0);
+  color: var(--text-1);
+  font-family: Figtree, system-ui, sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+/* A whole screen in the lobby look: edge to edge. It goes on the element that is `hidden`. */
+.lobby-screen {
+  min-height: 100vh;
+  padding: 24px 56px 48px;
+}
+
+body:has(.lobby-screen:not([hidden])) {
+  padding: 0;
+  background: #1c1b2e;
+}
+
+#root:has(.lobby-screen:not([hidden])) {
+  max-width: none;
+}
+
+.lobby h1,
+.lobby h2,
+.lobby h3 {
+  font-family: "Bricolage Grotesque", Figtree, sans-serif;
+  font-weight: 700;
+}
+
+.lobby h1 {
+  font-size: 34px;
+  line-height: 1.2;
+}
+
+.lobby h2 {
+  font-size: 20px;
+}
+
+.lobby h3 {
+  font-size: 16px;
+}
+
+.lobby small {
+  font-size: 14px;
+}
+
+.lobby button {
+  min-height: 44px;
+  padding: 0 20px;
+  background: transparent;
+  border-radius: 22px;
+}
+
+.lobby input:not([type="radio"], [type="checkbox"], [type="range"]) {
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 22px;
+}
+
+.lobby input:is([type="radio"], [type="checkbox"]) {
+  width: 20px;
+  height: 20px;
+}
+
+/* On is filled, off is only outlined: never colour alone (§5.4). */
+.lobby .segmented label:has(input:checked),
+.lobby button[aria-pressed="true"] {
+  background: var(--text-1);
+  border-color: var(--text-1);
+  color: var(--bg-0);
+  font-weight: 600;
+}
+
+.lobby .segmented,
+.lobby .segmented label {
+  border-radius: 22px;
+}
+
+.lobby .segmented label {
+  padding: 8px 20px;
+}
+
+.lobby .card,
+.lobby pre,
+.lobby fieldset,
+.lobby [role="status"],
+.lobby [role="dialog"],
+.lobby [role="alertdialog"] {
+  border-radius: 18px;
+}
+
+.lobby .card {
+  padding: 22px;
+}
+
+/* One primary action per screen (§5.1). A pressed Solo shares its colour, a pressed Mute does
+   not. No bold on a pressed button: it would change width under the pointer. */
+button.primary,
+button.solo[aria-pressed="true"] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+}
+
+button.primary {
+  font-weight: 600;
+}
+
+button.mute[aria-pressed="true"] {
+  background: var(--mute);
+  border-color: var(--mute);
+  color: var(--bg-0);
+}
+
+button.danger {
+  background: transparent;
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}
+
+/* A choice of one: two halves of one control. The selected half is raised, not amber, so it
+   never reads as a switch that is on. */
+.segmented {
+  display: inline-flex;
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  vertical-align: middle;
+}
+
+.segmented label {
+  padding: 2px 10px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  color: var(--text-2);
+  cursor: pointer;
+}
+
+.segmented input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.segmented label:has(input:checked) {
+  background: var(--bg-2);
+  border-color: var(--text-2);
+  color: var(--text-1);
+}
+
+.segmented label:has(input:disabled) {
+  cursor: default;
+  opacity: 0.45;
+}
+
+.segmented label:has(input:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Messages */
+
+[role="alert"] {
+  color: var(--danger);
+}
+
+[role="status"],
+[role="alertdialog"],
+[role="dialog"] {
+  background: var(--bg-1);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 8px 16px;
+  margin: 12px 0;
+}
+
+/* A warning is a box with an amber edge; plain information is grey text, never a box (§5.1). */
+.warning {
+  background: var(--bg-1);
+  border: 1px solid var(--accent);
+  border-radius: 10px;
+  padding: 8px 16px;
+}
+
+.info,
+.info[role="status"] {
+  background: none;
+  border: 0;
+  padding: 0;
+  color: var(--text-2);
+}
+
+/* A modal dialog sits in the middle, over a dimmed page. */
+dialog[role] {
+  margin: auto;
+  width: min(560px, calc(100% - 48px));
+  color: var(--text-1);
+}
+
+dialog h3 {
+  margin: 8px 0;
+  font-size: 15px;
+}
+
+.dialog-buttons {
+  display: flex;
+  justify-content: flex-end;
+  margin: 16px 0 8px;
+}
+
+dialog::backdrop {
+  background: color-mix(in srgb, var(--bg-0) 75%, transparent);
+}
+
+[role="status"] button,
+[role="alert"] button {
+  margin-left: 8px;
+}
+
+/* Drawn here, so it looks the same everywhere; the track's edge has to show (3:1). */
+progress {
+  appearance: none;
+  display: block;
+  width: 100%;
+  height: 8px;
+  margin: 8px 0 4px;
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  overflow: hidden;
+  background: var(--bg-2);
+}
+
+progress::-webkit-progress-bar {
+  background: var(--bg-2);
+}
+
+progress::-webkit-progress-value {
+  background: var(--accent);
+}
+
+.progress {
+  margin-bottom: 8px;
+}
+
+/* A live region waits in the page before it has anything to say; it takes no room then. */
+p[aria-live]:empty {
+  margin: 0;
+}
+
+fieldset,
+details {
+  background: var(--bg-1);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 12px 16px;
+  margin: 12px 0;
+}
+
+fieldset > div {
+  margin: 8px 0;
+}
+
+summary {
+  cursor: pointer;
+}
+
+/* Screens */
+
+/* Read aloud, not shown. */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* The steps in a song's header (§5.2). */
+.steps {
+  display: flex;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.steps button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 16px;
+  background: none;
+  border-color: transparent;
+  color: var(--text-2);
+}
+
+.steps button[aria-current] {
+  background: var(--bg-2);
+  border-color: var(--line-strong);
+  color: var(--text-1);
+  font-weight: 600;
+}
+
+.steps button[aria-current] span {
+  color: var(--accent);
+}
+
+.steps svg {
+  fill: none;
+  stroke: var(--ok);
+  stroke-width: 1.6;
+}
+
+.screen-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 12px;
+  margin-bottom: 16px;
+}
+
+.screen-header h1 {
+  flex: 1;
+}
+
+/* Settings and Licenses (§5.3) */
+
+.settings {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.settings > * {
+  margin: 0;
+}
+
+.settings .back {
+  padding: 0;
+  border-color: transparent;
+  color: var(--text-2);
+}
+
+.settings .back:hover {
+  color: var(--text-1);
+}
+
+.setting-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr));
+  gap: 16px;
+}
+
+.settings .card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  background: var(--bg-1);
+  border: 1px solid var(--line);
+}
+
+.settings .card > * {
+  margin: 0;
+}
+
+.settings .ready span {
+  color: var(--ok);
+}
+
+.settings .actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.settings .card > .actions {
+  margin-top: auto;
+}
+
+.settings .actions button {
+  margin-left: 0;
+}
+
+/* The question takes the card's whole width, under "Check again". */
+.settings [role="alertdialog"] {
+  flex-basis: 100%;
+  margin: 0;
+  padding: 16px;
+  border-color: var(--danger);
+}
+
+.settings [role="alertdialog"] p {
+  margin: 0 0 12px;
+}
+
+.settings details {
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.settings summary {
+  padding: 4px 0;
+}
+
+.settings dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 4px 16px;
+  margin: 8px 0 0;
+}
+
+.settings dt {
+  color: var(--text-2);
+}
+
+.settings dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.settings .check {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+}
+
+.settings .check input {
+  margin: 0;
+}
+
+.licenses {
+  display: grid;
+  grid-template-columns: 1fr 280px;
+  align-items: center;
+  gap: 12px 16px;
+}
+
+.licenses > * {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+
+.licenses > h2 {
+  grid-column: 1;
+  font-size: 26px;
+}
+
+.licenses > input {
+  grid-column: 2;
+}
+
+.lobby .licenses > input {
+  border-color: var(--line-strong);
+  background: var(--bg-1);
+}
+
+.licenses > input::placeholder {
+  color: var(--text-2);
+}
+
+.categories {
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--bg-1);
+  overflow: hidden;
+}
+
+.category + .category {
+  border-top: 1px solid var(--line);
+}
+
+.category > h3 {
+  margin: 0;
+}
+
+.category > h3 > button {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  min-height: 56px;
+  border: 0;
+  border-radius: 18px;
+  font:
+    600 15px/1.5 Figtree,
+    system-ui,
+    sans-serif;
+  text-align: left;
+}
+
+/* A full-width row moves too far at 0.97. */
+.category > h3 > button:active:not(:disabled) {
+  transform: none;
+}
+
+.category > h3 > button:focus-visible {
+  outline-offset: -4px;
+}
+
+.category .turn {
+  font-size: 22px;
+  line-height: 1;
+  transition: transform 180ms ease-out;
+}
+
+.category [aria-expanded="true"] .turn {
+  transform: rotate(90deg);
+}
+
+.category button .info {
+  margin-left: auto;
+  font-weight: 400;
+}
+
+.slide {
+  display: grid;
+  grid-template-rows: 1fr;
+  animation: slide 180ms ease-out;
+}
+
+@keyframes slide {
+  from {
+    grid-template-rows: 0fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .slide {
+    animation: none;
+  }
+}
+
+.packages {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+  gap: 0 40px;
+  min-height: 0;
+  overflow: hidden;
+  padding: 0 20px 0 48px;
+}
+
+.packages details {
+  min-width: 0;
+  margin: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+}
+
+/* An opened package takes the whole width: its license is a page of text. */
+.packages details[open] {
+  grid-column: 1 / -1;
+  padding-bottom: 12px;
+}
+
+.packages summary {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 0;
+  overflow-wrap: anywhere;
+}
+
+.packages summary:focus-visible {
+  outline-offset: -2px;
+}
+
+.packages summary::before {
+  content: "›" / "";
+  margin-right: -6px;
+  color: var(--text-2);
+}
+
+.packages details[open] summary::before {
+  transform: rotate(90deg);
+}
+
+.packages summary small {
+  margin-left: auto;
+  text-align: right;
+}
+
+/* License texts are prose with their own line breaks. */
+.license-text {
+  background: var(--bg-0);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+/* Library */
+
+.lobby-screen.bleed {
+  padding: 0;
+}
+
+/* The sky keeps its share of the window, so the opening and the header show the same picture. */
+.sky,
+.opening {
+  /* Never under 16.4vw: the picture grows with the width, and its hill must not reach the logo. */
+  --sky-height: max(clamp(160px, 26.2vh, 300px), 16.4vw);
+  --sky: #2b2a4c;
+  --logo: #fff3e4;
+}
+
+.sky {
+  position: relative;
+  height: var(--sky-height);
+  overflow: hidden;
+  background: var(--sky);
+}
+
+/* Sized by the window, not by its box, and standing on the sky's lower edge. */
+.landscape {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 100vh;
+}
+
+.landscape .dusk {
+  fill: #5b4670;
+}
+
+.landscape .glow {
+  fill: #b8697a;
+}
+
+.landscape .sun {
+  fill: #ffcb8e;
+}
+
+.landscape .far {
+  fill: #8a5876;
+}
+
+.landscape .middle {
+  fill: #d98a86;
+}
+
+.landscape .near {
+  fill: #f0b39a;
+}
+
+.logo {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  height: calc(var(--sky-height) * 0.72);
+  padding: 0 56px;
+  color: var(--logo);
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.logo svg path {
+  stroke: currentColor;
+  stroke-width: 7;
+  stroke-linecap: round;
+}
+
+.lobby .logo :is(h1, span) {
+  font:
+    700 52px/1.2 "Bricolage Grotesque",
+    Figtree,
+    sans-serif;
+  letter-spacing: -0.02em;
+}
+
+/* The opening: 700 ms (OPENING_MS), only transforms, over a Library that is already in place. */
+.opening {
+  position: fixed;
+  z-index: 5;
+  inset: 0;
+  overflow: hidden;
+  background: none;
+  pointer-events: none;
+}
+
+.opening-sky {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: var(--sky);
+  animation: sky-shrinks 700ms cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+}
+
+.opening .logo {
+  animation: logo-settles 700ms cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+}
+
+@keyframes sky-shrinks {
+  to {
+    transform: translateY(calc(var(--sky-height) - 100vh));
+  }
+}
+
+@keyframes logo-settles {
+  from {
+    transform: translateY(calc(31vh - var(--sky-height) * 0.36));
+  }
+}
+
+.library {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  padding: 30px 56px 40px;
+}
+
+.library > header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+}
+
+.library h2 {
+  margin: 0 auto 0 0;
+  font-size: 28px;
+  line-height: 1.2;
+}
+
+.library > header button {
+  margin: 0;
+}
+
+.library > [role="alert"] {
+  margin: 0;
+}
+
+.songs {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lobby .song {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: 100%;
+  height: 100%;
+  padding: 20px;
+  background: var(--bg-1);
+  border-color: var(--line);
+  border-radius: 18px;
+  text-align: left;
+}
+
+/* A whole card moves too far at 0.97. */
+.lobby .song:active {
+  transform: scale(0.99);
+}
+
+.song-head {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+}
+
+.song-head strong {
+  min-width: 0;
+  font-size: 17px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.song-head .quiet {
+  flex: none;
+  margin-left: auto;
+}
+
+.song .quiet {
+  color: var(--text-2);
+}
+
+.song-wave {
+  width: 100%;
+  height: 130px;
+  fill: none;
+  stroke: var(--text-2);
+  stroke-width: 3;
+}
+
+.song[data-state="split"] .song-wave {
+  stroke: var(--stem-other);
+}
+
+.song[data-state="waiting"] .song-wave {
+  stroke: var(--stem-piano);
+}
+
+.song[data-state="ready"] .song-wave {
+  stroke: var(--stem-aux);
+}
+
+.drop-target {
+  padding: 72px 34px;
+  border: 1px dashed var(--line-strong);
+  border-radius: 18px;
+  text-align: center;
+  color: var(--text-2);
+}
+
+.drop-target p {
+  margin: 0;
+}
+
+.drop-target.empty {
+  padding: 120px 34px;
+}
+
+.drop-target strong {
+  display: block;
+  margin-bottom: 8px;
+  color: var(--text-1);
+  font-size: 20px;
+}
+
+.drop-target[data-over] {
+  border-color: var(--accent);
+  border-style: solid;
+  background: var(--bg-1);
+  color: var(--text-1);
+}
+
+/* Split */
+
+/* A song's screens fill the window (§5.3), under one header: on Split the choices, the rows and the
+   footer with the main button, which stays in reach. */
+body:has(.project:not([hidden])) {
+  padding: 0;
+}
+
+#root:has(.project:not([hidden])) {
+  max-width: none;
+}
+
+.project:not([hidden]) {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.project > .screen-header {
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  margin: 0;
+  padding: 16px 32px;
+}
+
+.project > .screen-header h1 {
+  flex: 0 1 auto;
+  overflow-wrap: anywhere;
+}
+
+.project > .screen-header > button {
+  min-height: 44px;
+  padding: 0;
+  background: none;
+  border-color: transparent;
+  color: var(--text-2);
+}
+
+.project > .screen-header > nav {
+  margin-left: auto;
+}
+
+/* Mix: the header holds the transport, so it stays in reach while the rows scroll under it. On
+   Master it says when the monitor is not on Stereo. */
+.project:is([data-view="mix"], [data-view="master"]) > .screen-header {
+  position: sticky;
+  z-index: 4;
+  top: 0;
+  background: var(--bg-0);
+}
+
+.song-tempo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-2);
+}
+
+/* The song's tempo, and the controls it opens under it. */
+.tempo-menu {
+  position: relative;
+  margin: 0;
+  padding: 0;
+  background: none;
+  border: 0;
+}
+
+.tempo-menu > summary {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 8px;
+  border-radius: 6px;
+}
+
+.tempo-menu > summary::after,
+:is(.adjust, .disclosure)::after {
+  content: "▾";
+  margin-left: 8px;
+}
+
+.disclosure[aria-expanded="true"]::after,
+.adjust[aria-expanded="true"]::after {
+  content: "▴";
+}
+
+.tempo-menu .failed {
+  margin-left: 8px;
+  color: var(--danger);
+}
+
+.tempo-menu > .tempo {
+  position: absolute;
+  z-index: 3;
+  top: 100%;
+  left: 0;
+  width: max-content;
+  max-width: min(480px, 60vw);
+  padding: 16px;
+  background: var(--bg-1);
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+}
+
+.split {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 20px;
+  padding: 20px 32px 0;
+}
+
+.split > section {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.split p[aria-live] {
+  margin: 0;
+}
+
+.split p[aria-live]:empty {
+  display: none;
+}
+
+.split button,
+.mix button,
+.master button,
+.export-screen button,
+.tempo-menu button {
+  min-height: 44px;
+}
+
+.split > section > button {
+  align-self: flex-start;
+}
+
+.split .progress {
+  margin: 0;
+}
+
+.choose {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.choose-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  color: var(--text-2);
+}
+
+.choose-head h2 {
+  margin: 0;
+  color: var(--text-1);
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.preset-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+}
+
+/* A choice is a card, all of which can be clicked; its radio button is only read aloud. */
+.preset-cards .card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+}
+
+.preset-cards label {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+  padding: 16px;
+  color: var(--text-2);
+  cursor: pointer;
+}
+
+.preset-cards input[type="radio"] {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.preset-cards strong {
+  color: var(--text-1);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.preset-cards .card:hover {
+  border-color: var(--line-strong);
+}
+
+/* The chosen one: raised and edged. The second pixel of the edge is a shadow, so nothing moves. */
+.preset-cards .card:has(input:checked) {
+  background: var(--bg-2);
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+.preset-cards .card:has(input[type="radio"]:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.preset-cards small,
+.preset-cards .separates {
+  display: block;
+  margin-top: 4px;
+}
+
+/* Custom presets that couldn't load: a line each, beside the cards. */
+.choose section ul {
+  margin: 0;
+  padding: 0;
+  color: var(--text-2);
+  list-style: none;
+}
+
+.choose section li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+}
+
+.card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 0 16px 16px;
+}
+
+.card-actions button + button {
+  margin-left: 0;
+}
+
+.more {
+  margin: 0;
+}
+
+/* The last line of the screen: what the main button will do, Export stems and the button. */
+.split-actions {
+  position: sticky;
+  z-index: 2;
+  bottom: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px 16px;
+  margin: auto -32px 0;
+  padding: 12px 32px;
+  background: var(--bg-0);
+  border-top: 1px solid var(--line);
+}
+
+.split-actions > p {
+  flex: 1 1 280px;
+  margin: 0;
+  color: var(--text-2);
+}
+
+.split-actions > button {
+  margin-left: 0;
+  padding: 0 16px;
+}
+
+/* A fixed height: the drawing stretches to it, whatever the file's channel count. */
+canvas {
+  display: block;
+  width: 100%;
+  height: 64px;
+  color: var(--text-2);
+}
+
+.wave {
+  position: relative;
+  overflow: hidden;
+}
+
+.wave[data-seek] {
+  cursor: pointer;
+}
+
+/* Moved by the transport's clock. Its left edge is the playhead; it covers what is still to
+   play, so the bars underneath are never repainted. */
+.playhead {
+  position: absolute;
+  inset: 0;
+  border-left: 1px solid var(--text-1);
+  background: var(--unplayed-veil);
+  pointer-events: none;
+}
+
+.source-wave {
+  background: var(--bg-1);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 12px;
+  min-height: 90px; /* holds the space while the waveform loads */
+}
+
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  color: var(--text-2);
+}
+
+.tempo .hint {
+  display: block;
+  margin-top: 4px;
+}
+
+/* A choice of radios: each label sits close to its own button and apart from the next. */
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 24px;
+}
+
+.choices label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.choices input {
+  margin: 0;
+}
+
+/* Every slider starts in the same column, however long its name is. */
+label:has(> input[type="range"]) {
+  display: grid;
+  grid-template-columns: 14em 160px auto;
+  align-items: center;
+  gap: 12px;
+}
+
+.advanced > div {
+  margin: 8px 0;
+}
+
+.advanced > small {
+  display: block;
+}
+
+.card {
+  background: var(--bg-1);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 12px;
+}
+[aria-label="Quality"] {
+  margin: 12px 0;
+}
+
+/* Play and Stop stay in reach while the stem list scrolls under them. */
+.transport {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: 8px 0;
+  background: var(--bg-0);
+}
+
+.stems {
+  list-style: none;
+  padding: 0;
+}
+
+.stems li {
+  background: var(--bg-1);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--stem, var(--text-2));
+  border-radius: 10px;
+  padding: 6px 12px 6px 10px;
+  margin-bottom: 4px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+/* The row M and S act on: the focus is on it or inside it. */
+.stems li:focus-within {
+  outline: 2px solid var(--accent);
+  outline-offset: -1px;
+}
+
+.stems li button + button {
+  margin-left: 0;
+}
+
+/* Level meter (§4.4.2): in the controls' line, so it takes no width from the waveform. RMS is
+   the solid bar, peak the faint one reaching past it. */
+.level {
+  position: relative;
+  width: 96px;
+  height: 8px;
+  margin-left: auto;
+  overflow: hidden;
+  background: var(--bg-2);
+  border-radius: 2px;
+}
+
+.level > span {
+  position: absolute;
+  inset: 0;
+  background: var(--stem, var(--text-2));
+  transform-origin: left;
+}
+
+.level > .level-peak {
+  opacity: 0.45;
+}
+
+/* Stem colours accent the row and its waveform; the name is always beside them. */
+.stems canvas {
+  height: 40px;
+  color: var(--stem, var(--text-2));
+  transition: opacity 150ms ease-out;
+}
+/* Grey as well as faint: audio that only has not played yet keeps its colour. */
+.stems li[data-silent] canvas {
+  opacity: var(--silent-opacity);
+  filter: grayscale(1);
+}
+.stems li[data-stem="drums"] {
+  --stem: var(--stem-drums);
+}
+.stems li[data-stem="bass"] {
+  --stem: var(--stem-bass);
+}
+.stems li[data-stem="vocals"] {
+  --stem: var(--stem-vocals);
+}
+.stems li[data-stem="other"] {
+  --stem: var(--stem-other);
+}
+.stems li[data-stem="guitar"] {
+  --stem: var(--stem-guitar);
+}
+.stems li[data-stem="piano"] {
+  --stem: var(--stem-piano);
+}
+
+/* Mix (§5.3): transport, timeline, channel strips, status bar. */
+
+#root:has(.mix) {
+  max-width: none;
+}
+
+.project > .mix {
+  padding: 12px 32px 28px;
+}
+
+:is(.mix, .master, .export-screen) button + button {
+  margin-left: 0;
+}
+
+/* One compact line of tools over the timeline (§4.4.7). */
+.timeline-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 20px;
+  color: var(--text-2);
+}
+
+.timeline-tools label,
+.first-beat-nudge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.timeline-tools button,
+.timeline-tools select {
+  min-height: 36px;
+}
+
+/* A pressed toggle other than Solo and Mute: raised, like the Raw/Prep halves. */
+:is(.mix, .master) button[aria-pressed="true"]:not(.solo, .mute, .cut) {
+  border-color: var(--text-1);
+  background: var(--bg-2);
+}
+
+/* One column of names and one of audio, so the first-beat marker and every playhead share an x. */
+.timeline {
+  --row-head: 276px;
+  --sections: 36px;
+  position: relative;
+}
+
+.timeline-row {
+  display: grid;
+  grid-template-columns: var(--row-head) 1fr;
+  align-items: center;
+}
+
+/* As on Split: the name and its note, then Mute and Solo; "Adjust" is under the name. */
+.row-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 12px 0 16px;
+}
+
+.row-head .row-name {
+  flex: 1;
+}
+
+.row-head .row-name > :is(strong, small) {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mute-solo {
+  display: flex;
+  gap: 6px;
+}
+
+.mute-solo button {
+  width: 44px;
+}
+
+.row-head .adjust {
+  min-height: 28px;
+  margin-top: 2px;
+  padding: 0 10px;
+}
+
+.ruler {
+  height: 32px;
+}
+
+.section-row {
+  height: var(--sections);
+}
+
+.screen-header .transport .play {
+  width: 44px;
+  height: 44px;
+}
+
+.stems.timeline-rows {
+  margin: 0;
+}
+
+/* The audio must start at the column, so these rows have no box of their own. */
+.stems.timeline-rows > li {
+  display: grid;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  background: none;
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+}
+
+.timeline-rows > li > .row-head {
+  min-height: 74px;
+  border-left: 3px solid var(--stem, var(--text-2));
+  padding-left: 13px;
+}
+
+.timeline-rows > li > div {
+  min-width: 0;
+}
+
+.mix .timeline-rows .row-wave canvas {
+  height: 62px;
+}
+
+/* Over the grid's hairlines, which would run through the controls. */
+.timeline-rows > li > .row-more,
+.loop-empty,
+.add-sound {
+  position: relative;
+  z-index: 1;
+  background: var(--bg-1);
+}
+
+.timeline-rows > li > .row-more {
+  grid-column: 1 / -1;
+  margin: 0 2px 2px;
+  padding: 0 14px 10px;
+}
+
+.loop-empty {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  padding: 0 16px;
+  color: var(--text-2);
+}
+
+.add-sound {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  padding: 14px 16px;
+  border-top: 1px solid var(--line);
+  border-radius: 0 0 10px 10px;
+  color: var(--text-2);
+}
+
+.add-sound button {
+  padding: 0 18px;
+  background: none;
+  border-style: dashed;
+}
+
+.add-sound[data-over] {
+  outline: 2px dashed var(--accent);
+  outline-offset: -2px;
+}
+
+.timeline-overlay {
+  position: absolute;
+  inset: 0 0 0 var(--row-head);
+  pointer-events: none;
+}
+
+/* The first-beat marker: a line over the rows, taken hold of by its flag in the ruler. A little
+   see-through, so it does not hide the waveform under it. */
+.first-beat {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: var(--accent);
+  opacity: 0.7;
+}
+
+.first-beat::before {
+  content: "1";
+  position: absolute;
+  top: calc(var(--sections) + 4px);
+  left: 0;
+  width: 16px;
+  height: 20px;
+  border-radius: 0 4px 4px 0;
+  background: var(--accent);
+  color: var(--bg-0);
+  font-size: 11px;
+  text-align: center;
+  cursor: ew-resize;
+  pointer-events: auto;
+  touch-action: none;
+}
+
+/* The interval grid (§4.4.7): hairlines at about 12 %, labelled in the ruler. */
+.grid-lines {
+  position: absolute;
+  inset: 0;
+}
+
+.grid-line {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 0;
+}
+
+.grid-line::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 1px;
+  background: var(--text-1);
+  opacity: 0.12;
+}
+
+.grid-line span {
+  position: absolute;
+  top: calc(var(--sections) + 16px);
+  left: 4px;
+  font-size: 11px;
+  color: var(--text-2);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Sections: a strip of named blocks above the tracks, each taken hold of by its start. */
+:root {
+  /* Muted greys with a hint of hue: colour is for stems and state (§5.1), so none is a stem colour. */
+  --section-1: #7b8794;
+  --section-2: #918678;
+  --section-3: #7e9084;
+  --section-4: #94808a;
+  --section-5: #7a8f94;
+  --section-6: #8d9078;
+}
+
+.section-strip {
+  position: relative;
+  height: 32px;
+}
+
+.section {
+  --section: var(--text-2);
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  min-width: 8px;
+  overflow: hidden;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--section) 22%, var(--bg-1));
+}
+
+.section[data-color="section.1"] {
+  --section: var(--section-1);
+}
+.section[data-color="section.2"] {
+  --section: var(--section-2);
+}
+.section[data-color="section.3"] {
+  --section: var(--section-3);
+}
+.section[data-color="section.4"] {
+  --section: var(--section-4);
+}
+.section[data-color="section.5"] {
+  --section: var(--section-5);
+}
+.section[data-color="section.6"] {
+  --section: var(--section-6);
+}
+
+.section[data-selected] {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.section .section-body {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  width: 100%;
+  height: 100%;
+  padding: 0 8px 0 12px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.section-name-input {
+  width: calc(100% - 8px);
+  margin: 2px 4px 2px 8px;
+  padding: 0 4px;
+}
+
+.mix .section .section-body {
+  min-height: 0;
+}
+
+.section-start {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 6px;
+  background: var(--section);
+  cursor: ew-resize;
+  touch-action: none;
+}
+
+/* The loudness lane: a curve under the tracks. */
+.loudness-row {
+  height: 52px;
+}
+
+.loudness-row canvas {
+  display: block;
+  width: 100%;
+  height: 48px;
+  color: var(--text-2);
+}
+
+/* Under the timeline: Fit the drums and the mixer, side by side while there is room. */
+.mix-bottom,
+.master-columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 560px), 1fr));
+  gap: 20px;
+}
+
+.mix-bottom {
+  align-items: start;
+  margin-top: 20px;
+}
+
+.fit,
+.mixer {
+  min-width: 0;
+  padding: 22px;
+  background: var(--bg-1);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+
+.fit {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 18px;
+}
+
+.fit h2 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.fit p {
+  margin: 0;
+}
+
+.fit > button {
+  align-self: flex-start;
+}
+
+.fit-head,
+.fit-note,
+.fit > footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+}
+
+.fit-head .segmented {
+  margin-left: auto;
+}
+
+.fit .segmented label {
+  display: grid;
+  place-items: center;
+  min-height: 38px;
+  padding: 0 14px;
+}
+
+/* Four controls in two columns: the name and the value on one line, the slider under them. */
+.fit-controls {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px 32px;
+}
+
+.fit-control {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.fit-name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 28px;
+}
+
+.fit-control .control {
+  align-items: stretch;
+}
+
+.fit-control .control [role="slider"] {
+  width: 100%;
+  height: 12px;
+}
+
+.fit-control .control .value {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: auto;
+  min-width: 64px;
+  max-width: 150px;
+  min-height: 28px;
+  font-size: 13px;
+  text-align: right;
+}
+
+.all-settings {
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+
+.disclosure {
+  background: none;
+  border-color: transparent;
+}
+
+.all-settings > .disclosure {
+  padding: 0;
+}
+
+.mixer {
+  display: flex;
+  align-items: stretch;
+  gap: 20px;
+}
+
+/* Only the strips scroll: Output stays in view. */
+.strips {
+  display: flex;
+  flex: 1;
+  gap: 12px;
+  min-width: 0;
+  overflow-x: auto;
+  padding: 4px;
+}
+
+.strip {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex: 1 0 112px;
+  min-width: 0;
+  gap: 10px;
+  max-width: 180px;
+  padding: 4px;
+  border-radius: 6px;
+}
+
+.strip > strong {
+  max-width: 100%;
+  overflow: hidden;
+  padding-bottom: 6px;
+  border-bottom: 3px solid var(--stem, var(--text-2));
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Not heard: dimmed by colour, so its values stay readable. */
+.strip[data-silent] {
+  color: var(--text-2);
+}
+
+.strip[data-silent] > strong {
+  border-color: var(--line-strong);
+}
+
+.strip[data-silent] .level > span {
+  background: var(--line-strong);
+}
+
+.strip[data-stem="drums"] {
+  --stem: var(--stem-drums);
+}
+.strip[data-stem="bass"] {
+  --stem: var(--stem-bass);
+}
+.strip[data-stem="vocals"] {
+  --stem: var(--stem-vocals);
+}
+.strip[data-stem="other"] {
+  --stem: var(--stem-other);
+}
+.strip[data-stem="guitar"] {
+  --stem: var(--stem-guitar);
+}
+.strip[data-stem="piano"] {
+  --stem: var(--stem-piano);
+}
+
+/* The far right, apart from the strips. */
+.output {
+  display: flex;
+  flex: 0 0 176px;
+  flex-direction: column;
+  gap: 12px;
+  padding: 4px 0 4px 20px;
+  border-left: 1px solid var(--line);
+}
+
+.output > .level {
+  width: 100%;
+  height: 10px;
+  margin: 0;
+}
+
+.output > output {
+  min-height: 36px;
+}
+
+.monitor {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: auto;
+}
+
+.monitor .segmented {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  padding: 0;
+  border: 0;
+}
+
+.monitor .segmented label {
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  padding: 0;
+  border-color: var(--line-strong);
+  border-radius: 6px;
+}
+
+.monitor .segmented label:has(input:checked) {
+  font-weight: 600;
+}
+
+.monitor select {
+  min-height: 36px;
+}
+
+.correlation {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+}
+
+.correlation .level {
+  flex: 1;
+  width: auto;
+  margin: 0;
+}
+
+/* Filled from the middle: right of it is in phase, left of it is out of phase. */
+.correlation .correlation-fill {
+  right: auto;
+  background: var(--text-2);
+}
+
+/* Not Stereo: amber, so nobody mixes in mono by accident (§4.7.6). */
+.monitor-badge {
+  align-self: flex-start;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: var(--accent);
+  color: var(--bg-0);
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.strip .level {
+  margin: 0;
+}
+
+.filter,
+.strip-more {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+}
+
+.filter .control {
+  margin-top: 4px;
+}
+
+.pan {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.pan > span:first-child {
+  color: var(--text-2);
+  font-size: 12px;
+}
+
+.strip .pan [role="slider"] {
+  width: 44px;
+}
+
+.strip .pan .value {
+  width: 38px;
+}
+
+.strip .pan .control {
+  flex-direction: row;
+}
+
+/* Off is outlined, on is filled (§5.4). */
+.mix .cut {
+  width: 100%;
+  padding: 0 4px;
+  background: none;
+  color: var(--text-2);
+  font-size: 12px;
+}
+
+.mix .cut[aria-pressed="true"] {
+  background: var(--text-1);
+  border-color: var(--text-1);
+  color: var(--bg-0);
+  font-weight: 600;
+}
+
+/* A strip value: a track filled to `--at` (0..1), and the number under or beside it. */
+.control {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.control [role="slider"] {
+  position: relative;
+  width: 96px;
+  height: 8px;
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  background: linear-gradient(
+    to right,
+    var(--text-2) calc(var(--at) * 100%),
+    var(--bg-2) 0
+  );
+  cursor: ew-resize;
+  touch-action: none;
+}
+
+/* Easier to hit than it is tall: 24 px, as WCAG 2.2 asks. */
+.control [role="slider"]::before {
+  content: "";
+  position: absolute;
+  inset: -9px 0;
+}
+
+.control[data-vertical] [role="slider"]::before {
+  inset: 0 -12px;
+}
+
+.control[data-vertical] [role="slider"] {
+  width: 12px;
+  height: 120px;
+  background: linear-gradient(
+    to top,
+    var(--text-2) calc(var(--at) * 100%),
+    var(--bg-2) 0
+  );
+  cursor: ns-resize;
+}
+
+/* A fader's cap. */
+.control[data-vertical] [role="slider"]::after {
+  content: "";
+  position: absolute;
+  bottom: calc(var(--at) * 100% - 8px);
+  left: -12px;
+  width: 34px;
+  height: 16px;
+  border-radius: 4px;
+  background: var(--text-1);
+}
+
+.strip[data-silent] [role="slider"]::after {
+  background: var(--text-2);
+}
+
+.control[data-disabled] [role="slider"] {
+  cursor: default;
+}
+
+:is(.mix, .master) .control .value {
+  min-height: 24px;
+}
+
+.control .value {
+  width: 88px;
+  padding: 0 4px;
+  font-size: 11px;
+  text-align: center;
+}
+
+/* Held, but still to be read. */
+.control button.value:disabled {
+  opacity: 1;
+}
+
+.control button.value {
+  border-color: transparent;
+  background: transparent;
+}
+
+.fader-and-meter {
+  display: flex;
+  align-items: flex-start;
+  gap: 0;
+  padding-top: 8px;
+}
+
+/* The strip's meter stands beside its fader: the flat meter, turned on its end. */
+.fader-and-meter .level {
+  width: 120px;
+  margin: 56px -52px 0;
+  transform: rotate(-90deg);
+}
+
+.status-bar {
+  display: flex;
+  gap: 16px;
+  margin-top: 16px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+  color: var(--text-2);
+  font-size: 12px;
+}
+
+/* Aux layers (§4.4.4, §5.3): clips on the timeline, their fields behind "Adjust". */
+.stems li[data-stem="aux"],
+.strip[data-stem="aux"] {
+  --stem: var(--stem-aux);
+}
+
+.layer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+}
+
+.layer label {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.loop-region {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: 12px;
+}
+
+.layer .seconds {
+  /* 9999.99 is 7 characters, none wider than the 0 that ch measures; 8ch leaves room, plus the padding (2 x 6px) and border (2 x 1px). */
+  width: calc(8ch + 14px);
+  padding: 4px 6px;
+  text-align: right;
+}
+
+.layer .warning,
+.fit .warning {
+  flex-basis: 100%;
+  margin: 0;
+  border-color: var(--line);
+  color: var(--accent);
+  font-size: 12px;
+}
+
+.layer-wave {
+  position: relative;
+  height: 62px;
+  overflow: hidden;
+}
+
+.layer-clip {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: color-mix(in srgb, var(--stem-aux) 14%, transparent);
+  border: 1px solid var(--stem-aux);
+  border-radius: 4px;
+  color: var(--stem-aux);
+}
+
+.layer-clip .wave {
+  height: 100%;
+}
+
+.layer-grip {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  left: 0;
+  width: 10px;
+  height: 100%;
+  background: var(--stem-aux);
+  opacity: 0.5;
+  cursor: ew-resize;
+  touch-action: none;
+}
+
+.layer-grip:hover,
+.layer-grip:focus-visible {
+  opacity: 1;
+}
+
+.loop-badge {
+  position: absolute;
+  z-index: 1;
+  top: 2px;
+  right: 4px;
+  color: var(--stem-aux);
+}
+
+/* The Drum Loop slot (§4.8.14): one line of controls over the loop's own waveform. */
+.drum-loop {
+  padding: 6px 0;
+}
+
+.drum-loop-row {
+  --stem: var(--stem-aux);
+}
+
+.drum-loop-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.drum-loop-state {
+  color: var(--text-2);
+}
+
+.badge {
+  padding: 0 8px;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+}
+
+.nudge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.nudge [role="spinbutton"] {
+  min-width: 64px;
+  text-align: center;
+}
+
+.nudge [role="spinbutton"]:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.drum-loop-picks {
+  display: flex;
+  gap: 8px;
+  padding: 0;
+  list-style: none;
+}
+
+.drum-loop .wave canvas {
+  height: 40px;
+  color: var(--stem-aux);
+}
+
+/* The rows: one list, each row in the same columns, so every playhead stands at the same x. */
+.split .transport,
+.mix .transport,
+.screen-header .transport {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.screen-header .transport {
+  position: relative;
+  padding: 0;
+}
+
+/* "Loading audio…", under Play. It comes and goes with every Raw/Prep switch, so it takes no room:
+   a page that moves is drawn anew, in up to 80 MB of surfaces. */
+.transport .loading-audio {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text-2);
+  font-size: 11px;
+  line-height: 12px;
+  white-space: nowrap;
+}
+
+.transport :is(.play, .stop) {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  min-height: 44px;
+  margin: 0;
+  padding: 0;
+}
+
+.transport .play {
+  width: 48px;
+  height: 48px;
+  background: var(--text-1);
+  border-color: var(--text-1);
+  border-radius: 24px;
+  color: var(--bg-0);
+}
+
+.split .stems,
+.mix .timeline {
+  margin: 8px 0 0;
+  background: var(--bg-1);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+
+.split .stems > li {
+  display: grid;
+  grid-template-columns: 190px 44px 44px 108px 72px minmax(0, 1fr);
+  gap: 8px 12px;
+  margin: 0;
+  padding: 12px 16px;
+  background: none;
+  border: 0;
+  border-radius: 0;
+}
+
+.split .stems > li + li {
+  border-top: 1px solid var(--line);
+}
+
+/* Music is all that is left of the song without its drums: the colour of "Other". */
+.stems li[data-stem="no_drums"],
+.strip[data-stem="no_drums"] {
+  --stem: var(--stem-other);
+}
+
+.drum-loop > .wave {
+  margin-top: 8px;
+}
+
+.drum-loop-picks li {
+  padding: 0;
+  border: 0;
+}
+
+.row-name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.row-name strong {
+  display: block;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.stems :is(.mute, .solo) {
+  padding: 0;
+  font-weight: 600;
+}
+
+.split .stems .segmented label {
+  display: grid;
+  place-items: center;
+  min-height: 38px;
+}
+
+.split .stems .level {
+  width: 100%;
+  margin: 0;
+}
+
+.split .stems > li > .wave {
+  grid-column: 6;
+}
+
+.split .stems > li > .wave canvas {
+  height: 76px;
+}
+
+.split .stems .segmented {
+  justify-self: start;
+}
+
+/* The loop's own drawing, in the column of the stems' waveforms. */
+.drum-loop-row > .adjust {
+  grid-column: 2 / 4;
+}
+
+.drum-loop-row > .drum-loop-state {
+  grid-column: 4 / 6;
+}
+
+.drum-loop-row > .row-more {
+  grid-column: 1 / -1;
+}
+
+.loop-drop {
+  display: flex;
+  flex-wrap: wrap;
+  grid-column: 2 / -1;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  padding: 12px 16px;
+  border: 1px dashed var(--line-strong);
+  border-radius: 6px;
+}
+
+.loop-drop[data-over] {
+  border-color: var(--accent);
+  background: var(--bg-2);
+}
+
+@media (max-width: 1200px) {
+  .split .stems > li {
+    grid-template-columns: 140px 44px 44px 108px 48px minmax(0, 1fr);
+  }
+  .timeline {
+    --row-head: 240px;
+  }
+}
+
+/* All settings of the Hybrid Bus (§5.3): a row per module, its switch first, then its values. */
+.bus-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 16px;
+  padding: 4px 0;
+}
+
+.bus-row {
+  border-top: 1px solid var(--line);
+}
+
+.bus-row > :first-child {
+  flex: 0 0 104px;
+  text-align: left;
+}
+
+/* Off, but still editable, so dimmed by colour: the numbers stay AA (4.5:1), the fill 3:1. */
+.bus-row[data-off] .control .value {
+  color: var(--text-2);
+}
+
+.fit-control[data-off] :is(strong, .value) {
+  color: var(--text-2);
+}
+
+.fit-control[data-off] .control [role="slider"],
+.bus-row[data-off] .control [role="slider"] {
+  background: linear-gradient(
+    to right,
+    var(--line-strong) calc(var(--at) * 100%),
+    var(--bg-2) 0
+  );
+}
+
+.bus-value {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.bus-value .control {
+  flex-direction: row;
+}
+
+.bus-value .control .value {
+  width: 72px;
+}
+
+.by-match {
+  color: var(--accent);
+}
+
+/* Master (§5.3): the sounds, Listen, and Shape the sound beside Is it ready?. */
+.project > .master {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 20px;
+  padding: 22px 32px 0;
+}
+
+.master-columns {
+  flex: 1;
+}
+
+/* What the keyboard reaches does not stop behind the header. */
+:root:has(.master) {
+  scroll-padding-top: 90px;
+}
+
+/* It comes and goes, and must not make its line taller. */
+.screen-header > .monitor-badge,
+.listen .monitor-badge {
+  align-self: center;
+  margin: 0;
+}
+
+.master > footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin: 0 -32px;
+  padding: 14px 32px;
+  border-top: 1px solid var(--line);
+  color: var(--text-2);
+}
+
+/* In the corner, so that a changed sound moves nothing. */
+.sounds .changed {
+  position: absolute;
+  top: 6px;
+  right: 8px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.sounds .changed small {
+  margin: 0;
+  color: var(--accent);
+}
+
+.master .changed button {
+  min-height: 32px;
+}
+
+.listen {
+  gap: 14px;
+  padding: 18px 20px;
+}
+
+.listen-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+}
+
+.listen .transport {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-right: auto;
+  padding: 0;
+  background: none;
+}
+
+.listen .segmented label,
+.ready .segmented label {
+  display: grid;
+  place-items: center;
+  min-height: 38px;
+  padding: 0 14px;
+}
+
+/* The two sentences are not equally long: the compare stays where it is. */
+.listen .loudness {
+  min-width: 270px;
+  color: var(--text-2);
+}
+
+.song-map {
+  position: relative;
+  height: 104px;
+}
+
+.song-map .wave,
+.song-map canvas {
+  height: 100%;
+}
+
+/* The part the exact preview is made of. */
+.marker {
+  position: absolute;
+  inset: 0 auto 0 0;
+  min-width: 8px;
+  border: solid var(--accent);
+  border-width: 0 2px;
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+  cursor: grab;
+  touch-action: none;
+}
+
+.marker:active {
+  cursor: grabbing;
+}
+
+.marker span {
+  position: absolute;
+  top: 0;
+  left: 0;
+  padding: 0 6px;
+  border-radius: 0 0 4px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 18px;
+  white-space: nowrap;
+}
+
+/* One height for every state, so that a preview being made moves nothing. */
+.listen-row.exact {
+  min-height: 44px;
+  color: var(--text-2);
+}
+
+.exact > span:first-child {
+  margin-right: auto;
+}
+
+.exact-text {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.exact-text small {
+  display: block;
+}
+
+.exact .progress {
+  display: flex;
+  flex: 0 1 320px;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+}
+
+.exact progress {
+  margin: 0;
+}
+
+/* Mix's control, in one line instead of two columns. */
+.listen .monitor {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin: 0 auto 0 0;
+}
+
+.listen .monitor .segmented {
+  grid-template-columns: repeat(4, minmax(72px, 1fr));
+}
+
+.listen .level {
+  width: 120px;
+  margin: 0;
+}
+
+.listen .correlation .level {
+  flex: none;
+}
+
+.ready .fit-head {
+  min-height: 44px;
+}
+
+/* Hard to miss: everything below it is about these tracks only. */
+.solo-note .warning {
+  flex: 1 1 260px;
+  border-color: var(--accent);
+  font-size: 13px;
+}
+
+.results h3 {
+  margin: 0;
+  padding: 8px 0 2px;
+  color: var(--text-2);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.results ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.results li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  min-height: 40px;
+  padding: 4px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.results svg {
+  flex: none;
+  fill: none;
+  stroke: var(--text-2);
+  stroke-width: 1.6;
+}
+
+.results li[data-status="pass"] svg {
+  stroke: var(--ok);
+}
+
+.results li[data-status="warning"] svg {
+  stroke: var(--accent);
+}
+
+.check-text {
+  flex: 1 1 200px;
+}
+
+.check-text small {
+  display: block;
+}
+
+.results .num {
+  color: var(--text-2);
+  font-size: 12px;
+}
+
+/* Of another song than this one: grey, and still to be read. */
+.results[data-changed] {
+  color: var(--text-2);
+}
+
+.results[data-changed] li svg {
+  stroke: var(--text-2);
+}
+
+.check-run {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  min-height: 44px;
+}
+
+.check-run > div {
+  flex: 1;
+}
+
+.check-run .info {
+  margin: 0;
+}
+
+.master .bus-row > :first-child {
+  flex-basis: 124px;
+}
+
+.bus-row .seed {
+  width: 108px;
+  min-height: 28px;
+  padding: 0 6px;
+}
+
+/* Export (§5.3): three panels, the card that says what is saved, and the line with the button. */
+.export-screen {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 20px;
+  padding: 26px 32px 0;
+}
+
+.export-columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: 20px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.export-columns > .fit {
+  gap: 16px;
+}
+
+.export-columns h3 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.export-columns h3 span {
+  color: var(--text-2);
+  font-weight: 400;
+}
+
+/* A tick, a name and what it is, under each other. */
+.tick {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.tick input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+}
+
+.tick > span:not(.num) {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  color: var(--text-2);
+  overflow-wrap: anywhere;
+}
+
+.tick strong {
+  color: var(--text-1);
+  font-weight: 600;
+}
+
+.tick .format {
+  font-size: 12px;
+}
+
+.quality {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+
+.quality .segmented {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+
+.export-columns label:has(> input[type="text"]) {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.export-columns input[type="text"] {
+  min-height: 44px;
+  background: var(--bg-0);
+}
+
+.export-columns input[type="text"]:disabled {
+  border-color: var(--line);
+  color: var(--text-2);
+}
+
+.fit > .info:last-child {
+  margin-top: auto;
+}
+
+/* A long list scrolls on its own, so that the card under it stays near. */
+.more-songs ul {
+  max-height: 290px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.more-songs .tick {
+  align-items: center;
+  min-height: 56px;
+  padding: 4px;
+  border-top: 1px solid var(--line);
+}
+
+.more-songs .num {
+  color: var(--text-2);
+}
+
+/* What will be saved, how far it is, or what came of it. */
+.export-card {
+  gap: 12px;
+  min-height: 92px;
+  justify-content: center;
+}
+
+/* It holds the focus of a button that went away. */
+.export-card:focus {
+  outline: none;
+}
+
+.export-card[data-done] {
+  border-color: var(--ok);
+}
+
+/* The card is its box. */
+.export-card > [role="status"] {
+  padding: 0;
+  background: none;
+  border: 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.export-card > [role="status"]:empty {
+  display: none;
+}
+
+.export-row,
+.export-card li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 18px;
+}
+
+.export-row > div,
+.export-card li > div {
+  flex: 1 1 260px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.export-row strong {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.export-card ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.export-card li {
+  padding: 8px 0;
+}
+
+.export-card li + li {
+  border-top: 1px solid var(--line);
+}
+
+.export-card li small {
+  display: block;
+}
+
+.export-card svg {
+  flex: none;
+  fill: none;
+  stroke: var(--ok);
+  stroke-width: 1.6;
+}
+
+.export-card svg[data-failed] {
+  stroke: var(--accent);
+}
+
+.export-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px 14px;
+}
+
+/* The one tooltip: placed by script, over everything of the page. */
+.tooltip {
+  position: fixed;
+  z-index: 100;
+  max-width: 260px;
+  padding: 8px 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  background: var(--bg-2);
+  color: var(--text-1);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+/* "Also save an MP3" belongs to the finished song above it. */
+.export-columns label.tick[data-sub] {
+  margin-inline-start: 28px;
+}

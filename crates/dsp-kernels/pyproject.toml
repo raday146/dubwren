@@ -1,0 +1,18 @@
+# The Python side of the crate: `uv sync` in engine/ builds it with maturin (engine/pyproject.toml
+# points at this folder).
+[build-system]
+requires = ["maturin>=1.7,<2"]
+build-backend = "maturin"
+
+[project]
+name = "dsp-kernels"
+dynamic = ["version"]
+requires-python = ">=3.9"
+
+[tool.maturin]
+features = ["py"]
+module-name = "dsp_kernels"
+
+[tool.uv]
+# A Rust edit rebuilds the extension (uv would otherwise only watch this file).
+cache-keys = [{ file = "pyproject.toml" }, { file = "Cargo.toml" }, { file = "src/**/*.rs" }]

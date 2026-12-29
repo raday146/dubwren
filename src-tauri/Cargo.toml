@@ -1,0 +1,27 @@
+[package]
+name = "dubwren"
+version = "0.0.0"
+description = "Dubwren: local-first AI-to-Studio stem rebuilder and analog mastering suite"
+edition = "2021"
+publish = false
+
+[lib]
+name = "dubwren_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+serde_json = "1"
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+jsonschema = { version = "0.66.1", default-features = false }
+libc = "0.2.191"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tauri = { version = "2", features = ["protocol-asset"] }
+tauri-plugin-dialog = "2"
+time = { version = "0.3", features = ["formatting", "parsing"] }
+
+[dev-dependencies]
+# The mock runtime, to ask the app's real context where a dev build keeps its state.
+tauri = { version = "2", features = ["test"] }
