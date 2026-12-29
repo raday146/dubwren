@@ -56,13 +56,14 @@ check-memory *project: fetch-sidecars build-wasm
 test-contracts:
     npm test -w @dubwren/contracts
 
-# Everything: the engine's tests, plus the WASM vs PyO3 comparison (which needs the WASM build and
-# wasmtime), so the macOS CI job runs `test-engine-core` and leaves that to Linux's `test-kernels`.
-test-engine: test-engine-core build-wasm
+# Everything: the engine's tests, plus the kernels' WASM vs PyO3 comparison. The macOS CI job runs
+# `test-engine-core` and leaves that file to Linux's `test-kernels`.
+test-engine: test-engine-core
     cd engine && uv run pytest tests/test_dsp_kernels.py
 
-# The engine's tests without the WASM build and the wasmtime comparison (macOS CI: 10x the minutes).
-test-engine-core: fetch-sidecars
+# The engine's tests without the kernels' WASM comparison file (macOS CI: 10x the minutes). The WASM
+# is still built: test_hybrid_glue.py compares one signal against it.
+test-engine-core: fetch-sidecars build-wasm
     cd engine && uv run pytest --ignore tests/test_dsp_kernels.py
 
 # The kernels' own tests, and the WASM vs PyO3 equality (CI runs this one on Linux).
