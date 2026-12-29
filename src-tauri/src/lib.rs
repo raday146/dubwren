@@ -139,6 +139,7 @@ pub fn run() {
             bpm::estimate_project_bpm,
             bpm::save_project_bpm,
             library::project_list,
+            library::project_trash,
             library::source_waveform,
             layers::layer_import,
             layers::layer_file,

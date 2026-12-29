@@ -6,6 +6,7 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::time::SystemTime;
 
+use objc2_foundation::{NSFileManager, NSURL};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use time::format_description::well_known::Rfc3339;
@@ -160,6 +161,27 @@ pub fn source_track(engine: &Engine, project_dir: &Path) -> Result<TrackFile, St
     )
 }
 
+/// Moves `dir` to the macOS Trash and returns where it went.
+fn trash(dir: &Path) -> Result<PathBuf, String> {
+    let url = NSURL::from_directory_path(dir).ok_or("Cannot read the song's folder name.")?;
+    let mut trashed = None;
+    NSFileManager::defaultManager()
+        .trashItemAtURL_resultingItemURL_error(&url, Some(&mut trashed))
+        .map_err(|e| format!("Could not move the song to the Trash: {e}"))?;
+    trashed
+        .and_then(|url| url.to_file_path())
+        .ok_or_else(|| "The song is in the Trash, but macOS did not say where.".to_owned())
+}
+
+/// A card's Delete (SPEC §5.3): the song's folder goes to the Trash, never deleted outright.
+///
+/// # Errors
+/// When there is no such project or macOS cannot move it.
+#[tauri::command]
+pub async fn project_trash(project_id: String) -> Result<(), String> {
+    trash(&project_dir(&project_id)?).map(drop)
+}
+
 /// The Library's project list.
 ///
 /// # Errors
@@ -184,4 +206,24 @@ pub async fn source_waveform(
     tauri::async_runtime::spawn_blocking(move || source_track(&engine, &project))
         .await
         .map_err(|e| e.to_string())?
+}
+
+#[cfg(test)]
+mod trash_tests {
+    use super::*;
+
+    #[test]
+    fn a_song_folder_goes_to_the_trash_and_is_not_deleted() {
+        let name = format!("dubwren-trash-test-{}", std::process::id());
+        let dir = std::env::temp_dir().join(name);
+        std::fs::create_dir_all(dir.join("source")).unwrap();
+        std::fs::write(dir.join("source/source.json"), "{}").unwrap();
+
+        let trashed = trash(&dir).unwrap();
+
+        assert!(!dir.exists());
+        assert!(trashed.join("source/source.json").is_file());
+        // The test's own folder; nothing else in the Trash is touched.
+        std::fs::remove_dir_all(trashed).unwrap();
+    }
 }

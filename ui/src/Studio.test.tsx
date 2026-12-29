@@ -215,9 +215,36 @@ describe("Library", () => {
   it("lists the projects in the order the core gives them", async () => {
     await studio();
     const names = within(screen.getByRole("list", { name: "Your songs" }))
-      .getAllByRole("button")
+      .getAllByRole("button", { name: /Night|Rain/ })
       .map((b) => b.querySelector("strong")?.textContent);
     expect(names).toEqual(["Night Drive Sketch", "Rain"]);
+  });
+
+  it("moves a song to the Trash only after a confirmation, then reads the list again", async () => {
+    await studio();
+    const ask = async (): Promise<void> => {
+      await act(async () => {
+        fireEvent.click(
+          screen.getAllByRole("button", {
+            name: "Delete song",
+          })[1] as HTMLElement,
+        );
+      });
+    };
+    await ask();
+    expect(screen.getByText("Move “Rain” to the Trash?")).toBeVisible();
+    await press("Cancel");
+    expect(screen.queryByText(/to the Trash\?/)).toBeNull();
+    expect(invoke).not.toHaveBeenCalledWith("project_trash", expect.anything());
+
+    await ask();
+    projects = [NIGHT];
+    await press("Move to Trash");
+    expect(invoke).toHaveBeenCalledWith("project_trash", {
+      projectId: "rain-4d5e6f",
+    });
+    expect(screen.queryByRole("button", { name: /Rain/ })).toBeNull();
+    expect(screen.queryByText(/to the Trash\?/)).toBeNull();
   });
 
   it("imports a dropped file and opens its Split screen", async () => {
@@ -392,7 +419,7 @@ describe("Library", () => {
     await studio();
     const [night, rain] = within(
       screen.getByRole("list", { name: "Your songs" }),
-    ).getAllByRole("button");
+    ).getAllByRole("button", { name: /Night|Rain/ });
     expect(night).toHaveAccessibleName(
       "Night Drive Sketch, Last saved today, 18:40, New drums in, ready to mix, 3:42, 84.1 BPM",
     );
@@ -519,6 +546,26 @@ describe("Split screen", () => {
     expect(
       screen.getByRole("progressbar", { name: "Prep progress" }),
     ).toHaveAttribute("aria-valuenow", "40");
+  });
+
+  it("does not trash a song that is still working", async () => {
+    await studio();
+    await press(/Night Drive Sketch/);
+    await vi.waitFor(() =>
+      expect(screen.getByRole("button", { name: "Separate" })).toBeEnabled(),
+    );
+    await press("Separate");
+    await press("← Library");
+    await act(async () => {
+      fireEvent.click(
+        screen.getAllByRole("button", {
+          name: "Delete song",
+        })[0] as HTMLElement,
+      );
+    });
+    await press("Move to Trash");
+    expect(screen.getByRole("alert")).toHaveTextContent("still working");
+    expect(invoke).not.toHaveBeenCalledWith("project_trash", expect.anything());
   });
 
   it("shows a job's outcome on the card when it finishes over the Library", async () => {
