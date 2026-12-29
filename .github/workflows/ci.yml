@@ -16,8 +16,8 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  # Rust and engine share one macOS runner (the engine's tests run the fetched ffmpeg, a macOS
-  # binary). The id stays `rust`: rust-cache keys on it.
+  # macOS only for what needs it: the app's crates, and the engine's tests that run the fetched
+  # ffmpeg (a macOS binary). The id stays `rust`: rust-cache keys on it.
   rust:
     name: rust + engine
     runs-on: macos-15
@@ -28,17 +28,32 @@ jobs:
       - name: Install pinned Rust toolchain (rust-toolchain.toml)
         run: rustup show active-toolchain || rustup toolchain install
       - uses: Swatinem/rust-cache@v2
-      - run: just lint-rust
+      - run: just lint-rust-app
       - run: just test-rust
         if: success() || failure()
       - run: just check-release
         if: success() || failure()
       - run: cd engine && uv sync --frozen
         if: success() || failure()
+      - run: just test-engine-mac
+        if: success() || failure()
+
+  engine-linux:
+    name: engine (linux)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: extractions/setup-just@v2
+      - uses: astral-sh/setup-uv@v5
+      - name: Install pinned Rust toolchain (rust-toolchain.toml)
+        run: rustup show active-toolchain || rustup toolchain install
+      - uses: Swatinem/rust-cache@v2
+      - run: just lint-rust-kernels
+      - run: cd engine && uv sync --frozen
+        if: success() || failure()
       - run: just lint-engine
         if: success() || failure()
-      # Not `test-engine`: the kernels' wasmtime parity tests run on Linux (`test-kernels`).
-      - run: just test-engine-core
+      - run: just test-engine-linux
         if: success() || failure()
 
   ui:

@@ -66,6 +66,16 @@ test-engine: test-engine-core
 test-engine-core: fetch-sidecars build-wasm
     cd engine && uv run pytest --ignore tests/test_dsp_kernels.py
 
+# CI splits `test-engine-core` in two. These files run the bundled ffmpeg, a macOS binary, so they run
+# on macOS; Linux runs every other file. Both lists come from this one, so no file drops out.
+ffmpeg_tests := "import_source layer_import loudness_curve mp3 prep_apply prep_builtins prep_compile prep_lofi prep_run render_master render_stems"
+
+test-engine-mac: fetch-sidecars
+    cd engine && uv run pytest $(printf 'tests/test_%s.py ' {{ffmpeg_tests}})
+
+test-engine-linux: build-wasm
+    cd engine && uv run pytest --ignore tests/test_dsp_kernels.py $(printf -- '--ignore tests/test_%s.py ' {{ffmpeg_tests}})
+
 # The kernels' own tests, and the WASM vs PyO3 equality (CI runs this one on Linux).
 test-kernels: build-wasm
     cargo test -p dsp-kernels
@@ -120,9 +130,15 @@ check-release: fetch-sidecars
 lint-paths:
     scripts/check-hardcoded-paths.sh
 
-lint-rust: fetch-sidecars wasm-target
-    cargo fmt --all --check
+lint-rust: lint-rust-app lint-rust-kernels
+
+# The app's crates build on macOS only.
+lint-rust-app: fetch-sidecars
     cargo clippy --workspace --all-targets -- -D warnings
+
+# What needs no Mac (CI runs it on Linux).
+lint-rust-kernels: wasm-target
+    cargo fmt --all --check
     cargo clippy -p dsp-kernels --features py -- -D warnings
     cargo clippy -p dsp-kernels --target wasm32-unknown-unknown -- -D warnings
 
