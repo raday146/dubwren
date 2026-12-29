@@ -30,12 +30,14 @@ jobs:
       - uses: Swatinem/rust-cache@v2
       - run: just lint-rust
       - run: just test-rust
+        if: success() || failure()
       - run: just check-release
+        if: success() || failure()
       - run: cd engine && uv sync --frozen
         if: success() || failure()
       - run: just lint-engine
         if: success() || failure()
-      # Not `test-engine`: the WASM build and the wasmtime parity test run on Linux (`test-kernels`).
+      # Not `test-engine`: the kernels' wasmtime parity tests run on Linux (`test-kernels`).
       - run: just test-engine-core
         if: success() || failure()
 
