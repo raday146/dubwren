@@ -129,6 +129,16 @@ test("switching Guide | Loop during playback leaves the sound where it was: no c
       [5, 6],
     ] as const)
       console.log("DIAG", seg(a, b));
+    for (const [name, x] of [
+      ["got", out],
+      ["want", all],
+    ] as const) {
+      const bytes = Buffer.from(
+        Float32Array.from(x.slice(0.5 * RATE, 0.75 * RATE)).buffer,
+      ).toString("base64");
+      for (let i = 0; i < bytes.length; i += 8000)
+        console.log(`DUMP ${name} ${bytes.slice(i, i + 8000)}`);
+    }
   }
   // Both gates ramp with the same time constant, so their gains always add up to 1: the same
   // music, switched twice, is the same samples (§4.4.3).
