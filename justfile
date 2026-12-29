@@ -66,15 +66,16 @@ test-engine: test-engine-core
 test-engine-core: fetch-sidecars build-wasm
     cd engine && uv run pytest --ignore tests/test_dsp_kernels.py
 
-# CI splits `test-engine-core` in two. These files run the bundled ffmpeg, a macOS binary, so they run
-# on macOS; Linux runs every other file. Both lists come from this one, so no file drops out.
-ffmpeg_tests := "import_source layer_import loudness_curve mp3 prep_apply prep_builtins prep_compile prep_lofi prep_run render_master render_stems"
+# CI splits `test-engine-core` in two. These files need macOS: the bundled ffmpeg (a macOS binary), and
+# for render_preview APFS `clonefile`, without which some of its tests pass without testing anything.
+# Linux runs every other file. Both lists come from this one, so no file drops out.
+mac_tests := "import_source layer_import loudness_curve mp3 prep_apply prep_builtins prep_compile prep_lofi prep_run render_master render_preview render_stems"
 
 test-engine-mac: fetch-sidecars
-    cd engine && uv run pytest $(printf 'tests/test_%s.py ' {{ffmpeg_tests}})
+    cd engine && uv run pytest $(printf 'tests/test_%s.py ' {{mac_tests}})
 
 test-engine-linux: build-wasm
-    cd engine && uv run pytest --ignore tests/test_dsp_kernels.py $(printf -- '--ignore tests/test_%s.py ' {{ffmpeg_tests}})
+    cd engine && uv run pytest --ignore tests/test_dsp_kernels.py $(printf -- '--ignore tests/test_%s.py ' {{mac_tests}})
 
 # The kernels' own tests, and the WASM vs PyO3 equality (CI runs this one on Linux).
 test-kernels: build-wasm

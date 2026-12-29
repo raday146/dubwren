@@ -17,7 +17,7 @@ concurrency:
 
 jobs:
   # macOS only for what needs it: the app's crates, and the engine's tests that run the fetched
-  # ffmpeg (a macOS binary). The id stays `rust`: rust-cache keys on it.
+  # ffmpeg (a macOS binary) or APFS clonefile. The id stays `rust`: rust-cache keys on it.
   rust:
     name: rust + engine
     runs-on: macos-15
