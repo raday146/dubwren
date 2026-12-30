@@ -56,14 +56,26 @@ check-memory *project: fetch-sidecars build-wasm
 test-contracts:
     npm test -w @dubwren/contracts
 
-# Everything: the engine's tests, plus the WASM vs PyO3 comparison (which needs the WASM build and
-# wasmtime), so the macOS CI job runs `test-engine-core` and leaves that to Linux's `test-kernels`.
-test-engine: test-engine-core build-wasm
+# Everything: the engine's tests, plus the kernels' WASM vs PyO3 comparison. The macOS CI job runs
+# `test-engine-core` and leaves that file to Linux's `test-kernels`.
+test-engine: test-engine-core
     cd engine && uv run pytest tests/test_dsp_kernels.py
 
-# The engine's tests without the WASM build and the wasmtime comparison (macOS CI: 10x the minutes).
-test-engine-core: fetch-sidecars
+# The engine's tests without the kernels' WASM comparison file (macOS CI: 10x the minutes). The WASM
+# is still built: test_hybrid_glue.py compares one signal against it.
+test-engine-core: fetch-sidecars build-wasm
     cd engine && uv run pytest --ignore tests/test_dsp_kernels.py
+
+# CI splits `test-engine-core` in two. These files need macOS: the bundled ffmpeg (a macOS binary), and
+# for render_preview APFS `clonefile`, without which some of its tests pass without testing anything.
+# Linux runs every other file. Both lists come from this one, so no file drops out.
+mac_tests := "import_source layer_import loudness_curve mp3 prep_apply prep_builtins prep_compile prep_lofi prep_run render_master render_preview render_stems"
+
+test-engine-mac: fetch-sidecars
+    cd engine && uv run pytest $(printf 'tests/test_%s.py ' {{mac_tests}})
+
+test-engine-linux: build-wasm
+    cd engine && uv run pytest --ignore tests/test_dsp_kernels.py $(printf -- '--ignore tests/test_%s.py ' {{mac_tests}})
 
 # The kernels' own tests, and the WASM vs PyO3 equality (CI runs this one on Linux).
 test-kernels: build-wasm
@@ -119,9 +131,15 @@ check-release: fetch-sidecars
 lint-paths:
     scripts/check-hardcoded-paths.sh
 
-lint-rust: fetch-sidecars wasm-target
-    cargo fmt --all --check
+lint-rust: lint-rust-app lint-rust-kernels
+
+# The app's crates build on macOS only.
+lint-rust-app: fetch-sidecars
     cargo clippy --workspace --all-targets -- -D warnings
+
+# What needs no Mac (CI runs it on Linux).
+lint-rust-kernels: wasm-target
+    cargo fmt --all --check
     cargo clippy -p dsp-kernels --features py -- -D warnings
     cargo clippy -p dsp-kernels --target wasm32-unknown-unknown -- -D warnings
 
