@@ -354,7 +354,7 @@ fn percent(fraction: f32) -> u32 {
 
 #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
 fn eta_secs(elapsed: f32, fraction: f32) -> Option<u64> {
-    (fraction >= 0.02).then(|| (elapsed * (1.0 - fraction) / fraction) as u64)
+    (fraction >= 0.02).then_some((elapsed * (1.0 - fraction) / fraction) as u64)
 }
 
 #[cfg(test)]
