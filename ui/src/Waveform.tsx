@@ -3,7 +3,7 @@ import { useEffect, useRef } from "react";
 
 import { displayLevel } from "./dbScale";
 import { clamp, UNIT } from "./mix/rules";
-import { columnsFor, parsePeaks, pickLevel } from "./peaks";
+import { columnsFor, parsePeaks, pickLevel, tilePeaks } from "./peaks";
 import type { TrackFile } from "./prep/types";
 import type { Transport } from "./usePlayback";
 
@@ -70,12 +70,20 @@ export function Waveform({
   name?: string;
   transport?: Transport | null;
   /** The file sits on the timeline at `offsetSec` for `lengthSec` (an aux layer), not all of it. */
-  span?: { offsetSec: number; lengthSec: number };
+  span?: {
+    offsetSec: number;
+    lengthSec: number;
+    /** It goes round this part of the file meanwhile, `fromSec` into it at first. */
+    loop?: { fromSec: number; startSec: number; periodSec: number };
+  };
 }): React.JSX.Element {
   const canvas = useRef<HTMLCanvasElement>(null);
   const spanned = span !== undefined;
   const offsetSec = span?.offsetSec ?? 0;
   const lengthSec = span?.lengthSec ?? 0;
+  const { fromSec = 0, startSec = 0, periodSec = 0 } = span?.loop ?? {};
+  // A loop's repeats may be far longer than its file; 0 without one.
+  const loopedSec = periodSec > 0 ? lengthSec : 0;
   const overlay = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -103,8 +111,9 @@ export function Waveform({
     if (!el) return;
     let cancelled = false;
     let observer: ResizeObserver | undefined;
+    const frames = loopedSec * track.sampleRate || track.frames;
     const level = pickLevel(
-      track.frames,
+      frames,
       deviceSize(el, track.channels).width,
       track.peaks.map((p) => p.spp),
     );
@@ -114,7 +123,18 @@ export function Waveform({
       .then((response) => response.arrayBuffer())
       .then((bytes) => {
         if (cancelled) return;
-        const channels = parsePeaks(bytes, track.channels);
+        const pairsIn = (sec: number): number =>
+          (sec * track.sampleRate) / level;
+        let channels = parsePeaks(bytes, track.channels);
+        if (loopedSec > 0) {
+          const loop = {
+            from: pairsIn(fromSec),
+            start: pairsIn(startSec),
+            period: pairsIn(periodSec),
+          };
+          const count = Math.ceil(pairsIn(loopedSec));
+          channels = channels.map((pairs) => tilePeaks(pairs, count, loop));
+        }
         draw(el, channels);
         // A resized window, or a hidden screen coming back, needs a new drawing.
         if (typeof ResizeObserver !== "undefined") {
@@ -129,7 +149,7 @@ export function Waveform({
       cancelled = true;
       observer?.disconnect();
     };
-  }, [track]);
+  }, [track, loopedSec, fromSec, startSec, periodSec]);
 
   return (
     <div

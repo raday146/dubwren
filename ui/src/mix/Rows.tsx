@@ -241,14 +241,57 @@ export function StemRow({
   );
 }
 
+/**
+ * What a looping layer plays after its clip, to the end of the song: all repeats in one canvas. It
+ * is as long wherever the clip lies, so that a drag only moves it, and the row cuts off the rest.
+ */
+function Repeats({
+  track: { name, file, settings },
+  transport,
+}: {
+  track: MixTrack;
+  transport: Transport;
+}): React.JSX.Element | null {
+  const song = transport.duration;
+  const fileSec = fileSeconds(file);
+  const { startSec = 0, endSec = fileSec } = settings.loop;
+  const periodSec = Math.min(endSec, fileSec) - startSec;
+  const offsetSec = settings.offsetSec + fileSec;
+  if (periodSec <= 0 || offsetSec >= song) return null;
+  const lengthSec = song - fileSec;
+  return (
+    <div
+      className="loop-repeats"
+      style={{
+        left: `${String((offsetSec / song) * 100)}%`,
+        width: `${String((lengthSec / song) * 100)}%`,
+      }}
+    >
+      <Waveform
+        track={file}
+        name={`${name} repeats`}
+        transport={transport}
+        span={{
+          offsetSec,
+          lengthSec,
+          loop: { fromSec: fileSec, startSec, periodSec },
+        }}
+      />
+    </div>
+  );
+}
+
 /** A layer's file where it lies on the timeline, with the grip that moves it. */
 function Clip({
   track,
+  loopError,
   transport,
   snap,
   onOffset,
 }: Pick<LayerActions, "transport" | "snap" | "onOffset"> & {
   track: MixTrack;
+  /** Why its loop could not be built: then it does not play. */
+  loopError: string | undefined;
 }): React.JSX.Element {
   const song = transport.duration;
   const { offsetSec, loop } = track.settings;
@@ -282,6 +325,9 @@ function Clip({
           span={{ offsetSec, lengthSec }}
         />
       </div>
+      {loop.enabled && loopError === undefined && (
+        <Repeats track={track} transport={transport} />
+      )}
     </div>
   );
 }
@@ -319,7 +365,7 @@ export function SoundRow({
       >
         <MuteSolo settings={settings} name={name} {...actions} />
       </RowHead>
-      <Clip track={track} {...actions} />
+      <Clip track={track} loopError={loopError} {...actions} />
       {open && (
         <div
           id={panel}
@@ -414,7 +460,11 @@ export function LoopRow({
       >
         <MuteSolo settings={settings} name={name} {...actions} />
       </RowHead>
-      {track ? <Clip track={track} {...actions} /> : <div />}
+      {track ? (
+        <Clip track={track} loopError={loopError} {...actions} />
+      ) : (
+        <div />
+      )}
       {loop.open && (
         <div id={panel} className="row-more">
           <DrumLoopSlotView

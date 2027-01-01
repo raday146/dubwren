@@ -162,6 +162,22 @@ describe("Waveform of a layer on the timeline", () => {
     expect(t.seek).toHaveBeenCalledWith(4);
   });
 
+  it("draws every repeat of a loop in one canvas, from one peak file", async () => {
+    // 1000 repeats of 10 ms.
+    const loop = { fromSec: 10, startSec: 0, periodSec: 0.01 };
+    const view = render(
+      <Waveform
+        track={track("kit")}
+        span={{ offsetSec: 10, lengthSec: 10, loop }}
+      />,
+    );
+    await vi.waitFor(() => expect(bars).toHaveBeenCalled());
+    expect(view.container.querySelectorAll("canvas")).toHaveLength(1);
+    // A bar per pixel of the canvas and channel, however many repeats there are.
+    expect(bars).toHaveBeenCalledTimes(2 * 800);
+    expect(fetched).toHaveLength(1);
+  });
+
   it("draws its own part of the playhead: veiled before it, gone after it", () => {
     const t = transport();
     const view = render(

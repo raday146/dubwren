@@ -393,6 +393,7 @@ A stem is never soloed and muted at once. Mute and Solo set while stopped apply 
 - Each layer has `offsetSec` (timeline position), `loop` (bool), optional `loopRegion`, `trimDb` (default −28 dB; the UI suggests a −32 to −24 dB range for ambient beds), plus the same filter/pan as stems.
 - Start rule at play position `t`: if `t < offsetSec`, call `start(when + (offsetSec − t), 0)`. Otherwise call `start(when, (t − offsetSec) mod loopLen)` for loops.
 - A looping layer plays the **seam-treated loop file** (below), never the raw loop. That file is exactly one period long, so it loops from its start to its end.
+- On the timeline, what a loop plays after its clip is drawn too, fainter and up to the end of the song: all repeats in one canvas. Only the clip itself can be dragged, and with Loop off there is nothing after it.
 - **A layer ends where the song ends.** The song's length is the length of its stems. A layer, looping or not, that would run past it is cut at that point in playback, and in the offline render (§4.6); nothing extends the timeline. A layer placed wholly after the end makes no sound.
 - **Grid:** snapping uses the project BPM and a user-set **first-beat marker** (draggable, nudgeable ±1 ms). Downbeat auto-detection is out of MVP scope.
 
