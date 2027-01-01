@@ -30,7 +30,7 @@ pub fn export_stems(
     settings: Value,
 ) -> Result<Value, String> {
     let project = project_dir(&project_id)?;
-    let (job_id, control) = registry.register();
+    let (job_id, control) = registry.register("export", std::slice::from_ref(&project_id));
     let (engine, queues, registry, id) = (
         Arc::clone(&engine),
         Arc::clone(&queues),

@@ -900,8 +900,16 @@ summary {
   margin: 0;
 }
 
+/* In sight also when the card that it is about is far down the list. */
 .library > [role="alert"] {
+  position: sticky;
+  z-index: 2;
+  top: 12px;
   margin: 0;
+  padding: 10px 16px;
+  background: var(--bg-1);
+  border: 1px solid var(--line);
+  border-radius: 10px;
 }
 
 .songs {

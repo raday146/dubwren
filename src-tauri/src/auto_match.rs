@@ -111,9 +111,14 @@ pub fn hybrid_auto_match(
 ) -> Result<Value, String> {
     let project = project_dir(&project_id)?;
     let engine = Arc::clone(&engine);
-    Ok(start(app, &queues, &registry, "analyze", move |report| {
-        run(&engine, &project, &mode, report)
-    }))
+    Ok(start(
+        app,
+        &queues,
+        &registry,
+        "analyze",
+        &project_id,
+        move |report| run(&engine, &project, &mode, report),
+    ))
 }
 
 /// Auto-Match's `inputsHash` for `doc`, which need not be saved.

@@ -204,6 +204,35 @@ fn a_song_card_has_its_saved_time_tempo_state_and_peaks() {
     }
 }
 
+/// SPEC §5.3: the question before a delete names the exports only when the folder has some.
+#[test]
+fn a_song_says_whether_exports_are_saved_inside_its_folder() {
+    let root = temp_dir("exports");
+    for (id, file) in [
+        ("none-000001", None),
+        // An export to another folder leaves only its record here.
+        ("record-000002", Some("Song.export-manifest.json")),
+        ("unfinished-000003", Some(".export-1-0/Song.wav")),
+        ("song-000004", Some("Song.wav")),
+        ("stems-000005", Some("stems/take1/drums.wav")),
+    ] {
+        project(&root, id, &record(""), 60);
+        fs::create_dir_all(root.join(id).join("renders/exports/stems")).unwrap();
+        if let Some(file) = file {
+            write(&root, &format!("{id}/renders/exports/{file}"), "");
+        }
+    }
+
+    let mut with: Vec<_> = list_projects(&root)
+        .into_iter()
+        .filter(|p| p.has_exports)
+        .map(|p| p.name)
+        .collect();
+    with.sort();
+
+    assert_eq!(with, ["song", "stems"]);
+}
+
 #[test]
 fn a_missing_projects_folder_is_an_empty_library() {
     assert!(list_projects(&temp_dir("none").join("Projects")).is_empty());

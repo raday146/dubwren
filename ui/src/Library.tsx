@@ -1,4 +1,5 @@
 import { invoke } from "@tauri-apps/api/core";
+import { listen } from "@tauri-apps/api/event";
 import { getCurrentWebview } from "@tauri-apps/api/webview";
 import { open } from "@tauri-apps/plugin-dialog";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -32,6 +33,8 @@ export interface Song extends ImportedSource {
   stemCount: number | null;
   hasGuide: boolean;
   hasDrumLoop: boolean;
+  /** Exported audio is inside the song's folder. */
+  hasExports: boolean;
   /** The source's coarsest peak file, when there is one. */
   peaks: string | null;
   /** What it is finished with; the default sound when it was never mastered. */
@@ -82,9 +85,11 @@ function SongCard({
 /** A card's Delete: a trash button, then a question in its place (SPEC §5.3). */
 function TrashSong({
   name,
+  hasExports,
   onTrash,
 }: {
   name: string;
+  hasExports: boolean;
   onTrash: () => void;
 }): React.JSX.Element {
   const [asking, setAsking] = useState(false);
@@ -107,7 +112,12 @@ function TrashSong({
   }
   return (
     <span className="song-confirm">
-      <span>Move “{name}” to the Trash?</span>
+      <span>
+        Move “{name}” to the macOS Trash?
+        {hasExports &&
+          " Exports saved inside the song's folder go with it."}{" "}
+        The original file stays where it is.
+      </span>
       <button
         type="button"
         onClick={() => {
@@ -138,7 +148,6 @@ export default function Library({
   changes,
   onOpen,
   onSettings,
-  isBusy,
   onTrashed,
 }: {
   /** Whether the screen is showing; it takes drops only then. */
@@ -147,12 +156,12 @@ export default function Library({
   changes: number;
   onOpen: (source: ImportedSource) => void;
   onSettings: () => void;
-  /** A job of this song is running. */
-  isBusy: (projectDir: string) => boolean;
   /** The song's folder is in the Trash. */
   onTrashed: (projectDir: string) => void;
 }): React.JSX.Element {
   const [songs, setSongs] = useState<Song[]>([]);
+  /** Goes up when any job is done: the list is read again. */
+  const [jobs, setJobs] = useState(0);
   const [listed, setListed] = useState(false);
   const [importing, setImporting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -177,7 +186,19 @@ export default function Library({
     return () => {
       alive = false;
     };
-  }, [active, changes]);
+  }, [active, changes, jobs]);
+
+  // An export that was started from any song may have saved files in the folders of others.
+  useEffect(() => {
+    const stop = listen("job://done", () => {
+      setJobs((n) => n + 1);
+    });
+    // Outside Tauri (plain browser dev) there are no events.
+    stop.catch(() => undefined);
+    return () => {
+      stop.then((off) => off()).catch(() => undefined);
+    };
+  }, []);
 
   const importFile = useCallback(
     (path: string): void => {
@@ -237,17 +258,13 @@ export default function Library({
   }, [importFile]);
 
   const trashSong = (dir: string, name: string): void => {
-    if (isBusy(dir)) {
-      setError(`“${name}” is still working. Delete it when it's done.`);
-      return;
-    }
     setError(null);
     invoke("project_trash", { projectId: projectIdOf(dir) })
       .then(() => {
         onTrashed(dir);
       })
       .catch((err: unknown) => {
-        setError(String(err));
+        setError(`“${name}” was not deleted. ${String(err)}`);
       });
   };
 
@@ -276,6 +293,7 @@ export default function Library({
                   <SongCard song={song} name={name} onOpen={onOpen} />
                   <TrashSong
                     name={name}
+                    hasExports={song.hasExports}
                     onTrash={() => {
                       trashSong(song.projectDir, name);
                     }}

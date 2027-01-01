@@ -107,6 +107,7 @@ pub fn render_preview(
         &queues,
         &registry,
         "render",
+        &project_id,
         move |report, cancel| run(&engine, &project, (start_sec, end_sec), cancel, report),
     ))
 }

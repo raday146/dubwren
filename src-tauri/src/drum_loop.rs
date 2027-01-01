@@ -594,12 +594,15 @@ pub(crate) fn start<W>(
     queues: &State<'_, Arc<Queues>>,
     registry: &State<'_, Arc<Registry>>,
     kind: &'static str,
+    project_id: &str,
     work: W,
 ) -> Value
 where
     W: FnOnce(Report<'_>) -> Result<Value, SepError> + Send + 'static,
 {
-    start_cancellable(app, queues, registry, kind, |report, _| work(report))
+    start_cancellable(app, queues, registry, kind, project_id, |report, _| {
+        work(report)
+    })
 }
 
 /// [`start`] for work that stops when `job_cancel` sets the flag it gets.
@@ -608,12 +611,13 @@ pub(crate) fn start_cancellable<W>(
     queues: &State<'_, Arc<Queues>>,
     registry: &State<'_, Arc<Registry>>,
     kind: &'static str,
+    project_id: &str,
     work: W,
 ) -> Value
 where
     W: FnOnce(Report<'_>, &AtomicBool) -> Result<Value, SepError> + Send + 'static,
 {
-    let (job_id, control) = registry.register();
+    let (job_id, control) = registry.register(kind, &[project_id.to_owned()]);
     let (queues, registry, id) = (Arc::clone(queues), Arc::clone(registry), job_id.clone());
     thread::spawn(move || {
         run_job(&id, &queues, &control, &TauriSink(app), kind, work);
@@ -637,9 +641,14 @@ pub fn drum_loop_load(
 ) -> Result<Value, String> {
     let project = project_dir(&project_id)?;
     let engine = Arc::clone(&engine);
-    Ok(start(app, &queues, &registry, "analyze", move |report| {
-        load(&engine, &project, Path::new(&path), report)
-    }))
+    Ok(start(
+        app,
+        &queues,
+        &registry,
+        "analyze",
+        &project_id,
+        move |report| load(&engine, &project, Path::new(&path), report),
+    ))
 }
 
 /// Aligns the drum loop against the guide, or applies `lag_sec`, a lag picked from the
@@ -658,9 +667,14 @@ pub fn drum_loop_align(
 ) -> Result<Value, String> {
     let project = project_dir(&project_id)?;
     let engine = Arc::clone(&engine);
-    Ok(start(app, &queues, &registry, "analyze", move |report| {
-        align(&engine, &project, lag_sec, report)
-    }))
+    Ok(start(
+        app,
+        &queues,
+        &registry,
+        "analyze",
+        &project_id,
+        move |report| align(&engine, &project, lag_sec, report),
+    ))
 }
 
 /// Sets the loop's nudge in ms.

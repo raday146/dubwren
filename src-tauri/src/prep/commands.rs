@@ -90,7 +90,7 @@ pub fn prep_run(
     // The job asks for the engine only when the plan says to separate.
     let env = bundled_env(&app).ok();
     let req = request(preset_id, params, quality, advanced);
-    let (job_id, control) = registry.register();
+    let (job_id, control) = registry.register("prep", std::slice::from_ref(&project_id));
     let (engine, queues, registry, id) = (
         Arc::clone(&engine),
         Arc::clone(&queues),

@@ -56,6 +56,7 @@ const listed = (id: string, patch: Partial<Song> = {}): Song => ({
   stemCount: 4,
   hasGuide: false,
   hasDrumLoop: false,
+  hasExports: false,
   peaks: null,
   sound: "warm",
   exportProblem: null,

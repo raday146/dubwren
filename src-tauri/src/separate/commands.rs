@@ -95,7 +95,7 @@ pub fn separate(
         model,
         advanced,
     };
-    let (job_id, control) = registry.register();
+    let (job_id, control) = registry.register("separate", std::slice::from_ref(&project_id));
     let (queues, registry, id) = (Arc::clone(&queues), Arc::clone(&registry), job_id.clone());
     thread::spawn(move || {
         run_job(

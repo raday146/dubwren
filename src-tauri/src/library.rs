@@ -13,11 +13,14 @@ use time::format_description::well_known::Rfc3339;
 use time::OffsetDateTime;
 
 use crate::engine::Engine;
+use crate::export::finder::exports_root;
 use crate::export::project as export;
+use crate::export::projects::{FOLDER as EXPORTS, MANIFEST};
 use crate::import::{name_from_id, projects_root};
 use crate::peaks::{self, TrackFile};
 use crate::project;
 use crate::separate::commands::project_dir;
+use crate::separate::service::Registry;
 use crate::splitter;
 
 /// One project of the Library: the import's `source.json` and where it lives.
@@ -52,6 +55,9 @@ pub struct Project {
     pub has_guide: bool,
     #[serde(skip_deserializing)]
     pub has_drum_loop: bool,
+    /// Exported audio is inside the song's folder, and would go to the Trash with it.
+    #[serde(skip_deserializing)]
+    pub has_exports: bool,
     /// The source's coarsest peak file (stereo), when it was built before.
     #[serde(skip_deserializing)]
     pub peaks: Option<PathBuf>,
@@ -78,6 +84,21 @@ fn stems_on_disk(dir: &Path) -> Option<u64> {
             Some(splitter::active().stem_count(record["model"].as_str()?))
         })
         .max()
+}
+
+/// Whether exports saved audio in the song's own folder: not the records of exports to other
+/// folders, nor the hidden folder of one that was not finished.
+fn has_exports(dir: &Path) -> bool {
+    let entries = |dir: PathBuf| std::fs::read_dir(dir).into_iter().flatten().flatten();
+    let stems = exports_root(dir);
+    entries(dir.join(EXPORTS)).any(|entry| {
+        let (path, name) = (entry.path(), entry.file_name());
+        let name = name.to_string_lossy();
+        if path == stems {
+            return entries(path).any(|e| !e.file_name().to_string_lossy().starts_with('.'));
+        }
+        !name.starts_with('.') && !name.ends_with(MANIFEST)
+    })
 }
 
 /// What a song's card shows beyond its import (SPEC §5.3). It only reads: a document that is
@@ -108,6 +129,7 @@ fn add_card_facts(dir: &Path, project: &mut Project) {
     project.has_guide = tracks
         .iter()
         .any(|t| t["id"].as_str().is_some_and(|id| id.ends_with(".guide")));
+    project.has_exports = has_exports(dir);
     project.has_drum_loop = tracks.iter().any(|t| t["drumLoop"].is_object());
     project.peaks =
         Some(source_peaks_dir(dir).join(format!("source.44k1.{}.peaks", peaks::COARSEST)))
@@ -161,25 +183,39 @@ pub fn source_track(engine: &Engine, project_dir: &Path) -> Result<TrackFile, St
     )
 }
 
-/// Moves `dir` to the macOS Trash and returns where it went.
-fn trash(dir: &Path) -> Result<PathBuf, String> {
+/// Moves `dir` to the macOS Trash and returns where it went, when macOS says it.
+fn trash(dir: &Path) -> Result<Option<PathBuf>, String> {
     let url = NSURL::from_directory_path(dir).ok_or("Cannot read the song's folder name.")?;
     let mut trashed = None;
     NSFileManager::defaultManager()
         .trashItemAtURL_resultingItemURL_error(&url, Some(&mut trashed))
-        .map_err(|e| format!("Could not move the song to the Trash: {e}"))?;
-    trashed
-        .and_then(|url| url.to_file_path())
-        .ok_or_else(|| "The song is in the Trash, but macOS did not say where.".to_owned())
+        .map_err(|e| format!("It could not be moved to the Trash: {e}"))?;
+    Ok(trashed.and_then(|url| url.to_file_path()))
+}
+
+/// [`trash`], unless a job has the song; none can start on it meanwhile.
+fn trash_song(jobs: &Registry, project_id: &str, dir: &Path) -> Result<(), String> {
+    jobs.if_idle(project_id, || trash(dir).map(drop))
+        .unwrap_or_else(|kind| {
+            Err(if kind == "export" {
+                "This song is being exported. Delete it when the export is done."
+            } else {
+                "This song is still working. Delete it when it's done."
+            }
+            .to_owned())
+        })
 }
 
 /// A card's Delete (SPEC §5.3): the song's folder goes to the Trash, never deleted outright.
 ///
 /// # Errors
-/// When there is no such project or macOS cannot move it.
+/// When there is no such project, a job has it or macOS cannot move it. The song then stays.
 #[tauri::command]
-pub async fn project_trash(project_id: String) -> Result<(), String> {
-    trash(&project_dir(&project_id)?).map(drop)
+pub async fn project_trash(
+    registry: tauri::State<'_, Arc<Registry>>,
+    project_id: String,
+) -> Result<(), String> {
+    trash_song(&registry, &project_id, &project_dir(&project_id)?)
 }
 
 /// The Library's project list.
@@ -210,20 +246,60 @@ pub async fn source_waveform(
 
 #[cfg(test)]
 mod trash_tests {
+    use std::fs::{self, Permissions};
+    use std::os::unix::fs::PermissionsExt;
+
     use super::*;
+    use crate::testutil::Tmp;
+
+    fn song(t: &Tmp) -> PathBuf {
+        let dir = t.0.join("song");
+        fs::create_dir_all(dir.join("source")).unwrap();
+        fs::write(dir.join("source/source.json"), "{}").unwrap();
+        dir
+    }
 
     #[test]
     fn a_song_folder_goes_to_the_trash_and_is_not_deleted() {
-        let name = format!("dubwren-trash-test-{}", std::process::id());
-        let dir = std::env::temp_dir().join(name);
-        std::fs::create_dir_all(dir.join("source")).unwrap();
-        std::fs::write(dir.join("source/source.json"), "{}").unwrap();
+        let t = Tmp::new("trash-test");
+        let dir = song(&t);
 
-        let trashed = trash(&dir).unwrap();
+        let trashed = trash(&dir).unwrap().unwrap();
 
         assert!(!dir.exists());
         assert!(trashed.join("source/source.json").is_file());
         // The test's own folder; nothing else in the Trash is touched.
-        std::fs::remove_dir_all(trashed).unwrap();
+        fs::remove_dir_all(trashed).unwrap();
+    }
+
+    #[test]
+    fn a_song_that_macos_cannot_move_stays_whole_and_says_why() {
+        let t = Tmp::new("trash-test");
+        let dir = song(&t);
+        fs::set_permissions(&t.0, Permissions::from_mode(0o555)).unwrap();
+
+        let result = trash_song(&Registry::default(), "song", &dir);
+
+        fs::set_permissions(&t.0, Permissions::from_mode(0o755)).unwrap();
+        let why = result.unwrap_err();
+        assert!(
+            why.starts_with("It could not be moved to the Trash: "),
+            "{why}"
+        );
+        assert!(dir.join("source/source.json").is_file());
+    }
+
+    #[test]
+    fn a_song_in_a_running_job_is_not_moved() {
+        let t = Tmp::new("trash-test");
+        let dir = song(&t);
+        let jobs = Registry::default();
+        for (kind, says) in [("export", "being exported"), ("prep", "still working")] {
+            let (job, _) = jobs.register(kind, &["other".into(), "song".into()]);
+            let why = trash_song(&jobs, "song", &dir).unwrap_err();
+            assert!(why.contains(says), "{why}");
+            jobs.finish(&job);
+        }
+        assert!(dir.join("source/source.json").is_file());
     }
 }

@@ -61,6 +61,7 @@ function source(id: string, name: string): Record<string, unknown> {
     stemCount: null,
     hasGuide: false,
     hasDrumLoop: false,
+    hasExports: false,
     peaks: null,
   };
 }
@@ -232,9 +233,13 @@ describe("Library", () => {
       });
     };
     await ask();
-    expect(screen.getByText("Move “Rain” to the Trash?")).toBeVisible();
+    expect(
+      screen.getByText(
+        "Move “Rain” to the macOS Trash? The original file stays where it is.",
+      ),
+    ).toBeVisible();
     await press("Cancel");
-    expect(screen.queryByText(/to the Trash\?/)).toBeNull();
+    expect(screen.queryByText(/Trash\?/)).toBeNull();
     expect(invoke).not.toHaveBeenCalledWith("project_trash", expect.anything());
 
     await ask();
@@ -244,7 +249,45 @@ describe("Library", () => {
       projectId: "rain-4d5e6f",
     });
     expect(screen.queryByRole("button", { name: /Rain/ })).toBeNull();
-    expect(screen.queryByText(/to the Trash\?/)).toBeNull();
+    expect(screen.queryByText(/Trash\?/)).toBeNull();
+  });
+
+  it("says that the exports in a song's folder go with it, also ones just made", async () => {
+    await studio();
+    const question = /Exports saved inside the song's folder go with it\./;
+    await act(async () => {
+      fireEvent.click(
+        screen.getAllByRole("button", {
+          name: "Delete song",
+        })[1] as HTMLElement,
+      );
+    });
+    expect(screen.queryByText(question)).toBeNull();
+    projects = [NIGHT, { ...RAIN, hasExports: true }];
+    // An export that another song started.
+    await emit("job://done", { jobId: "job-7", result: {} });
+    expect(screen.getByText(question)).toBeVisible();
+  });
+
+  it("keeps a song that could not be moved to the Trash, and says why", async () => {
+    invoke.mockImplementation((command: string) =>
+      command === "project_trash"
+        ? Promise.reject("It could not be moved to the Trash: no permission")
+        : answer(command),
+    );
+    await studio();
+    await act(async () => {
+      fireEvent.click(
+        screen.getAllByRole("button", {
+          name: "Delete song",
+        })[1] as HTMLElement,
+      );
+    });
+    await press("Move to Trash");
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      "“Rain” was not deleted. It could not be moved to the Trash: no permission",
+    );
+    expect(screen.getByRole("button", { name: /^Rain/ })).toBeVisible();
   });
 
   it("imports a dropped file and opens its Split screen", async () => {
@@ -548,13 +591,26 @@ describe("Split screen", () => {
     ).toHaveAttribute("aria-valuenow", "40");
   });
 
-  it("does not trash a song that is still working", async () => {
+  it("moves a song whose export is finished but not seen yet", async () => {
+    invoke.mockImplementation((command: string) => {
+      if (command === "prep_tracks")
+        return Promise.resolve([{ ...TRACKS[0], prepped: file("drums") }]);
+      if (command === "export_stems")
+        return Promise.resolve({ jobId: "job-2" });
+      return answer(command);
+    });
     await studio();
     await press(/Night Drive Sketch/);
-    await vi.waitFor(() =>
-      expect(screen.getByRole("button", { name: "Separate" })).toBeEnabled(),
-    );
-    await press("Separate");
+    await press("Export stems");
+    await act(async () => {
+      fireEvent.click(
+        within(screen.getByRole("dialog")).getByRole("button", {
+          name: "Export",
+        }),
+      );
+    });
+    const result = { files: ["drums.wav"], manifest: "m", dir: "d" };
+    await emit("job://done", { jobId: "job-2", result });
     await press("← Library");
     await act(async () => {
       fireEvent.click(
@@ -564,8 +620,10 @@ describe("Split screen", () => {
       );
     });
     await press("Move to Trash");
-    expect(screen.getByRole("alert")).toHaveTextContent("still working");
-    expect(invoke).not.toHaveBeenCalledWith("project_trash", expect.anything());
+    expect(screen.queryByRole("alert")).toBeNull();
+    expect(invoke).toHaveBeenCalledWith("project_trash", {
+      projectId: "night-drive-1a2b3c",
+    });
   });
 
   it("shows a job's outcome on the card when it finishes over the Library", async () => {
