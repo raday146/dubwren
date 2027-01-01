@@ -64,11 +64,11 @@ describe("Settings ▸ Appearance", () => {
 });
 
 describe("the bottom of Settings", () => {
-  it("has the app's version and the audio engine's", async () => {
-    await openSettings(() => Promise.resolve({ version: "1.2.3" }));
+  it("has the app's version and says the audio engine is ready", async () => {
+    await openSettings();
     expect(
       await screen.findByText(
-        `${APP_NAME} ${APP_VERSION} · Audio engine 1.2.3`,
+        `${APP_NAME} ${APP_VERSION} · Audio engine ready`,
       ),
     ).toBeInTheDocument();
   });
