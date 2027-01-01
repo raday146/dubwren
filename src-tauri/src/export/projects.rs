@@ -33,7 +33,9 @@ use crate::separate::service::{JobSink, Progress, Registry};
 /// For one file of one song. A 30-minute song takes minutes at worst; this is for a stuck engine.
 const RENDER_TIMEOUT: Duration = Duration::from_secs(900);
 /// Where a song's exports and all its manifests go, in its project.
-const FOLDER: &str = "renders/exports";
+pub(crate) const FOLDER: &str = "renders/exports";
+/// What the names of the manifests end in.
+pub(crate) const MANIFEST: &str = ".export-manifest.json";
 
 /// What can be exported of a song.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, Serialize)]
@@ -498,7 +500,7 @@ fn place_all(
     let draft = scratch.path().join("manifest");
     let manifest = manifest(doc, dir, settings, folder, &files);
     fs::write(&draft, serde_json::to_vec_pretty(&manifest)?)?;
-    let manifest = publish(&draft, exports, &name, ".export-manifest.json")?;
+    let manifest = publish(&draft, exports, &name, MANIFEST)?;
     placed.push(manifest.clone());
     Ok((files, manifest))
 }
@@ -552,6 +554,7 @@ pub fn export_songs(
     if project_ids.is_empty() {
         return Err("Choose a song to export.".into());
     }
+    let (id, control) = registry.register("export", &project_ids);
     let projects: Vec<Queued> = project_ids
         .into_iter()
         .map(|id| {
@@ -559,7 +562,6 @@ pub fn export_songs(
             (id, dir)
         })
         .collect();
-    let (id, control) = registry.register();
     let reply = json!({ "jobId": id });
     let records = records.inner().clone();
     let (engine, queues, registry, exported) = (

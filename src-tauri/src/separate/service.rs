@@ -89,21 +89,31 @@ pub trait JobSink: Send + Sync {
     fn stems(&self, _job_id: &str, _stage: &str, _tracks: &Value) {}
 }
 
-/// Cancel handles for queued and running jobs.
+struct Registered {
+    control: Arc<JobControl>,
+    /// As in `job://progress`.
+    kind: &'static str,
+    projects: Vec<String>,
+}
+
+/// The queued and running jobs: their cancel handles, and the projects they work on.
 #[derive(Default)]
 pub struct Registry {
     next: AtomicU64,
-    jobs: Mutex<HashMap<String, Arc<JobControl>>>,
+    jobs: Mutex<HashMap<String, Registered>>,
 }
 
 impl Registry {
-    pub fn register(&self) -> (String, Arc<JobControl>) {
+    /// `projects` are the ids of all the projects that the job reads or writes.
+    pub fn register(&self, kind: &'static str, projects: &[String]) -> (String, Arc<JobControl>) {
         let id = format!("sep-{}", self.next.fetch_add(1, Ordering::SeqCst) + 1);
         let control = Arc::new(JobControl::default());
-        self.jobs
-            .lock()
-            .unwrap()
-            .insert(id.clone(), control.clone());
+        let job = Registered {
+            control: control.clone(),
+            kind,
+            projects: projects.to_vec(),
+        };
+        self.jobs.lock().unwrap().insert(id.clone(), job);
         (id, control)
     }
 
@@ -113,8 +123,30 @@ impl Registry {
 
     /// `false` when no such job is queued or running.
     pub fn cancel(&self, job_id: &str) -> bool {
-        let control = self.jobs.lock().unwrap().get(job_id).cloned();
+        let jobs = self.jobs.lock().unwrap();
+        let control = jobs.get(job_id).map(|job| job.control.clone());
+        drop(jobs);
         control.inspect(|c| c.cancel()).is_some()
+    }
+
+    /// Runs `action` unless a job has the project, and lets none start meanwhile.
+    ///
+    /// # Errors
+    /// The kind of the job that has it; an export comes first.
+    pub fn if_idle<T>(
+        &self,
+        project_id: &str,
+        action: impl FnOnce() -> T,
+    ) -> Result<T, &'static str> {
+        let jobs = self.jobs.lock().unwrap();
+        let kinds = jobs
+            .values()
+            .filter(|job| job.projects.iter().any(|id| id == project_id))
+            .map(|job| job.kind);
+        match kinds.max_by_key(|kind| *kind == "export") {
+            Some(kind) => Err(kind),
+            None => Ok(action()),
+        }
     }
 }
 
@@ -665,10 +697,24 @@ mod tests {
     #[test]
     fn registry_cancels_by_job_id() {
         let reg = Registry::default();
-        let (id, control) = reg.register();
+        let (id, control) = reg.register("separate", &["a".into()]);
         assert!(reg.cancel(&id) && control.is_cancelled());
         reg.finish(&id);
         assert!(!reg.cancel(&id));
+    }
+
+    #[test]
+    fn a_project_is_idle_only_while_no_job_has_it() {
+        let reg = Registry::default();
+        // An export started from "a" that has "b" too; cancelled, it still runs until it says so.
+        let (export, _) = reg.register("export", &["a".into(), "b".into()]);
+        reg.cancel(&export);
+        for id in ["a", "b"] {
+            assert_eq!(reg.if_idle(id, || "ran"), Err("export"), "{id}");
+        }
+        assert_eq!(reg.if_idle("c", || "ran"), Ok("ran"));
+        reg.finish(&export);
+        assert_eq!(reg.if_idle("b", || "ran"), Ok("ran"));
     }
 
     /// A stand-in engine folder whose interpreter records that it ran, with real checksums.

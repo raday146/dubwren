@@ -82,9 +82,14 @@ pub fn mix_check(
 ) -> Result<Value, String> {
     let project = project_dir(&project_id)?;
     let (engine, records) = (Arc::clone(&engine), records.inner().clone());
-    Ok(start(app, &queues, &registry, "analyze", move |report| {
-        run(&engine, &records, &project, report)
-    }))
+    Ok(start(
+        app,
+        &queues,
+        &registry,
+        "analyze",
+        &project_id,
+        move |report| run(&engine, &records, &project, report),
+    ))
 }
 
 /// The `renderId` a check of `doc` would have; `doc` need not be saved.
