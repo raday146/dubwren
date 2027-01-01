@@ -236,6 +236,47 @@ test("mute, solo and a layer past the end of the song are the same in both", asy
   expect(residualDb(both(rendered), both(preview))).toBeLessThanOrEqual(-60);
 });
 
+test("a looping layer plays on until the end of the song, in preview and in the render", async ({
+  page,
+}) => {
+  test.setTimeout(240_000);
+  // 1.2 s of noise at 1.5 s in a song that is silent otherwise.
+  const silent = track("drums", { mute: true });
+  const bed = track("bed", {
+    kind: "aux",
+    file: "layers/bed.wav",
+    offsetSec: 1.5,
+    loop: { enabled: true },
+  });
+  const once = { ...bed, loop: { enabled: false } };
+  const fx: Fixture = {
+    tracks: [silent, bed],
+    signals: { drums: { amp: 0.5, seed: 3 }, bed: { amp: 0.4, seed: 5 } },
+  };
+  const dir = mkdtempSync(join(tmpdir(), "dubwren-loop-end-"));
+  writeProject(dir, fx);
+
+  /** The quarter seconds of the song in which something is heard. */
+  const heard = ([left = []]: number[][]): number[] =>
+    Array.from({ length: SECONDS * 4 }, (_, i) => i).filter((i) =>
+      left
+        .slice((i * RATE) / 4, ((i + 1) * RATE) / 4)
+        .some((x) => Math.abs(x) > 0.01),
+    );
+  const preview = async (tracks: Track[]): Promise<number[][]> =>
+    inPage<number[][], LayerScene>(
+      page,
+      "renderScene",
+      await scene(fx, dir, tracks),
+    );
+
+  const toTheEnd = Array.from({ length: SECONDS * 4 - 6 }, (_, i) => i + 6);
+  expect(heard(await preview([silent, bed]))).toEqual(toTheEnd);
+  expect(heard(engineMix(dir, [silent, bed]))).toEqual(toTheEnd);
+  // Without Loop it ends with its file: the test hears the repeats.
+  expect(heard(await preview([silent, once]))).toEqual([6, 7, 8, 9, 10]);
+});
+
 // --- Seam gates in preview ------------------------------------------------------------------
 
 const N = { crossfade: 662, fade: 220 } as const;

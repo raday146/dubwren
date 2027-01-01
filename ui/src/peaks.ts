@@ -50,3 +50,21 @@ export function columnsFor(pairs: Float32Array, columns: number): Float32Array {
   }
   return out;
 }
+
+/**
+ * `count` of a channel's pairs as a loop plays them: round and round the `period` pairs from
+ * `start` on, `from` pairs into it at first. Only `count` is a whole number.
+ */
+export function tilePeaks(
+  pairs: Float32Array,
+  count: number,
+  { from, start, period }: { from: number; start: number; period: number },
+): Float32Array {
+  const out = new Float32Array(count * 2);
+  for (let i = 0; i < count; i++) {
+    const at = Math.floor(start + ((from + i) % period)) * 2;
+    out[i * 2] = pairs[at] ?? 0;
+    out[i * 2 + 1] = pairs[at + 1] ?? 0;
+  }
+  return out;
+}

@@ -2334,7 +2334,20 @@ label:has(> input[type="range"]) {
   color: var(--stem-aux);
 }
 
-.layer-clip .wave {
+.loop-repeats {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  color: var(--stem-aux);
+}
+
+/* Not the playhead over it, which is the same line on every row. */
+.loop-repeats canvas {
+  opacity: 0.35;
+}
+
+.layer-clip .wave,
+.loop-repeats .wave {
   height: 100%;
 }
 

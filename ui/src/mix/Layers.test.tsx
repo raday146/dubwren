@@ -245,6 +245,46 @@ describe("added sounds", () => {
   });
 });
 
+describe("the repeats of a loop on the timeline", () => {
+  // The song is 10 s long, the layer's file 4 s.
+  const kit = (offsetSec: number, enabled = true): Track =>
+    layer("kit", { offsetSec, loop: { enabled } });
+  const repeats = (name = "kit"): HTMLElement | null =>
+    screen.queryByRole("img", { name: `${name} repeats waveform` });
+
+  it("follow an added sound's clip, and have no handle of their own", async () => {
+    disk.tracks.push(kit(1));
+    await mounted();
+    const drawn = repeats()?.closest<HTMLElement>(".loop-repeats");
+    // From 5 s on; the row cuts it at the end of the song.
+    expect(drawn?.style.left).toBe("50%");
+    expect(drawn?.style.width).toBe("60%");
+    expect(screen.getAllByRole("slider", { name: "kit offset" })).toHaveLength(
+      1,
+    );
+    expect(drawn?.querySelector('[role="slider"]')).toBeNull();
+  });
+
+  it("follow the drum loop's clip", async () => {
+    disk.tracks.push({
+      ...kit(1),
+      drumLoop: { align: null, nudgeMs: 0 },
+    } as Track);
+    await mounted();
+    expect(repeats("New drums")).toBeVisible();
+  });
+
+  it.each([
+    ["Loop is off", kit(1, false)],
+    ["the clip reaches the end of the song", kit(6)],
+  ])("are not there while %s", async (_, track) => {
+    disk.tracks.push(track);
+    await mounted();
+    expect(screen.getByRole("img", { name: "kit waveform" })).toBeVisible();
+    expect(repeats()).toBeNull();
+  });
+});
+
 describe("adding a layer", () => {
   it("by dropping audio on the timeline, at the drop position", async () => {
     await mounted();
