@@ -32,8 +32,18 @@ runs the audio engine of a dev build.
 ## Release build
 
 `just bundle` freezes the engine, builds the separation engine and builds the unsigned `Dubwren.app` with
-`src-tauri/tauri.bundle.conf.json` (signing and notarizing are not done here). A plain `tauri build`
+`src-tauri/tauri.bundle.conf.json` (`release.sh` signs it; nothing is notarized). A plain `tauri build`
 makes no bundle, so there is none without the engine.
+
+`release.sh` makes the DMG that people download (SPEC.md §6 R2): lint, all tests, `just bundle`, ad-hoc
+signatures, `target/release/dmg/Dubwren-<version>.dmg` and `SHA256SUMS`. It then runs the app from the
+DMG with the network blocked and lets it split a tone. It publishes nothing and keeps away from your
+songs. `.github/workflows/release.yml` runs the same script; a tag `v<version>` also makes a draft
+release. The version is the one in `src-tauri/tauri.conf.json`.
+
+`check-release-app.sh` holds its checks on the signed app: every Mach-O is arm64, allows macOS 14.0 and
+has a valid signature, and no file names a private folder. A name it does not know stops the release:
+look at the file it names before adding the name to its list.
 
 `check-release-build.sh` (`just check-release`, also run by CI and `just bundle`) fails when the
 compiled app names the checkout it was built from, or when core or the engine looks a program up on

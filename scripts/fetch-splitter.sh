@@ -81,7 +81,7 @@ done < <(jq -r '.models | to_entries[] | "\(.key) \(.value.repo) \(.value.revisi
 # Compiled ahead: the app never writes into its own bundle. `unchecked-hash` so that a copy with
 # new file times still uses them.
 find "$DEST.tmp" -name __pycache__ -type d -prune -exec rm -rf {} +
-"$PY" -I -m compileall -q -j0 --invalidation-mode unchecked-hash -s "$DEST.tmp" \
+"$PY" -I -B -m compileall -q -j0 --invalidation-mode unchecked-hash -s "$DEST.tmp" \
   "$DEST.tmp/python/lib" >/dev/null
 
 # Every file and its size: what the app checks before a split, to say "damaged" in one sentence.
