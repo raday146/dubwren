@@ -1,0 +1,68 @@
+name: ffmpeg
+
+# Our own ffmpeg and ffprobe (SPEC.md §6 R1). A pull request only builds and tests them. A release is
+# made only when this is started by hand on main: gh workflow run ffmpeg --ref main
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: [.github/workflows/ffmpeg.yml, scripts/build-ffmpeg.sh]
+
+permissions: {}
+
+concurrency:
+  group: ffmpeg-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: scripts/build-ffmpeg.sh out
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ffmpeg
+          path: out/
+          if-no-files-found: error
+          retention-days: 3
+
+  publish:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write # the release
+      id-token: write # the attestation
+      attestations: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: ffmpeg
+          path: out
+      - run: cd out && sha256sum -c SHA256SUMS
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-checksums: out/SHA256SUMS
+      # Fails if the release is there already: a new build gets a new number (scripts/build-ffmpeg.sh).
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          archive=$(cd out && ls ffmpeg-*-darwin-arm64.tar.gz)
+          tag=${archive%-darwin-arm64.tar.gz}
+          cat >notes.md <<EOF
+          The \`ffmpeg\` and \`ffprobe\` inside Dubwren, built from the unmodified sources attached here
+          by [this run]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID). This is not a release of the app.
+
+          LGPL-2.1-or-later, with LAME for MP3. Apple chips, macOS 14 or later.
+
+          Check a download: \`gh attestation verify <file> -R $GITHUB_REPOSITORY\`
+          EOF
+          gh release create "$tag" out/* --target "$GITHUB_SHA" --latest=false --title "$tag" --notes-file notes.md
