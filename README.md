@@ -1,34 +1,55 @@
 # Dubwren
 
-Dubwren is a desktop app for Mac that turns a music sketch into a finished song. It splits a song into drums, bass, vocals and the rest, helps you swap the drums for your own loop and fits it to the song, and lets you mix, master and export as WAV or MP3. It works well for lo-fi and for AI-generated sketches.
+**Turn a music sketch into a finished song, right on your Mac.**
 
-It runs on your Mac, offline. There is no account, no cloud processing and no telemetry.
+Free and open source. No account and no upload. Your music stays on your computer.
 
-## What you need
+![The Dubwren start screen: three songs as cards, each with its waveform, length and tempo, above an area where you can drop a new song](docs/assets/welcome.png)
 
-- A Mac with an Apple chip (M1 or later)
-- macOS 14 or later
+## How it works
 
-## Install
+1. **Drop in a song.** Your original file is never changed.
+2. **Split it** into drums, bass, vocals and the rest.
+3. **Swap the drums.** Add your own loop, and Dubwren helps fit it to the song.
+4. **Mix, master and export** as WAV or MP3.
 
-Downloads come with the first release. There is nothing to download yet; until then you can build the app yourself (see below).
+![The Mix screen: the song's music, its old drums on mute and a new drum loop on a timeline, with controls below to fit the drums and set the levels](docs/assets/mix.png)
 
-When there is a release, drag `Dubwren.app` to `/Applications`.
+## Where it runs
+
+| Your computer | Dubwren |
+| --- | --- |
+| Mac with an Apple chip (M1 or later), macOS 14 or later | First release coming soon |
+| Linux (x86_64) | Planned, after the first Mac release |
+| Windows and Intel Mac | Not planned right now |
+
+## Download
+
+There is nothing to download yet. Downloads come with the first release.
+
+When there is a release:
+
+1. Download Dubwren.
+2. Drag `Dubwren.app` to your `/Applications` folder.
+3. Open it, and follow the steps below when macOS blocks it.
 
 ### The macOS warning
 
 Dubwren is not signed with an Apple Developer ID and not notarized, so macOS blocks the first launch of a downloaded copy.
 
 1. Open the app. macOS says it cannot verify it.
-2. Open **System Settings ▸ Privacy & Security**, find the message about Dubwren, click **Open Anyway** and confirm.
+2. Open **System Settings ▸ Privacy & Security** and find the message about Dubwren.
+3. Click **Open Anyway** and confirm.
 
-Or remove the download flag in Terminal, then open the app as usual:
+If you prefer Terminal, you can instead remove the download flag, then open the app as usual:
 
 ```sh
 xattr -cr /Applications/Dubwren.app
 ```
 
-A release comes with a `SHA256SUMS` file. To check your download, run this in the folder that holds both:
+#### Check your download (optional)
+
+A release comes with a `SHA256SUMS` file. In Terminal, run this in the folder that holds both that file and your download:
 
 ```sh
 shasum -a 256 -c SHA256SUMS --ignore-missing
@@ -36,7 +57,27 @@ shasum -a 256 -c SHA256SUMS --ignore-missing
 
 The line for your file must say `OK`.
 
-## Build it
+## Questions
+
+### Is it free?
+
+Yes. Dubwren is free, and its own code is open source.
+
+### Does my music leave my Mac?
+
+No. Dubwren works offline, on your Mac. There is no account, no cloud processing and no telemetry.
+
+### Why is the download so big?
+
+The splitter and its models are inside the app, so it works offline.
+
+### Can I sell my music?
+
+We can't promise that. No license was granted for the models that split your songs. Read [the note about the Demucs model weights](#the-demucs-model-weights) before you sell anything made with them.
+
+## For developers
+
+There is no release yet, but you can build the app yourself.
 
 On a Mac with an Apple chip you need the Xcode Command Line Tools, Rust (installed with `rustup`; the version is in `rust-toolchain.toml`), Node 22, `uv`, `just` and `jq`.
 
