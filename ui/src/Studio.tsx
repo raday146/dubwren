@@ -31,6 +31,15 @@ export function Studio(): React.JSX.Element {
     setCurrent(dir);
     setView("project");
   }, []);
+  const isBusy = useCallback((dir: string) => busy.current.has(dir), []);
+  // Unmounts the song's screens, so nothing of it is saved again, and reads the list anew.
+  const trashed = useCallback(
+    (dir: string): void => {
+      setOpened((all) => all.filter((p) => p.projectDir !== dir));
+      changed();
+    },
+    [changed],
+  );
   const toLibrary = (): void => {
     setView("library");
   };
@@ -44,6 +53,8 @@ export function Studio(): React.JSX.Element {
             changes={changes}
             onOpen={open}
             onSettings={() => setView("settings")}
+            isBusy={isBusy}
+            onTrashed={trashed}
           />
         </div>
         {view === "settings" && <Settings onClose={toLibrary} />}

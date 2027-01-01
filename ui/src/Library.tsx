@@ -7,6 +7,7 @@ import type { MasterPresetId } from "../../contracts/src/project";
 import { formatDuration, formatSaved } from "./format";
 import { Sky } from "./Sky";
 import { nameSongs, songState, SongWave } from "./song";
+import { projectIdOf } from "./Split";
 
 /** A project's source: `analyze.importSource`'s result plus `projectDir` (SPEC A.3). */
 export interface ImportedSource {
@@ -78,6 +79,56 @@ function SongCard({
   );
 }
 
+/** A card's Delete: a trash button, then a question in its place (SPEC §5.3). */
+function TrashSong({
+  name,
+  onTrash,
+}: {
+  name: string;
+  onTrash: () => void;
+}): React.JSX.Element {
+  const [asking, setAsking] = useState(false);
+  if (!asking) {
+    return (
+      <button
+        type="button"
+        className="song-trash"
+        aria-label="Delete song"
+        title={`Delete “${name}”`}
+        onClick={() => {
+          setAsking(true);
+        }}
+      >
+        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+          <path d="M2.5 4h11M6 4V2.5h4V4M4 4l.7 9.5h6.6L12 4M6.5 6.5v4.5M9.5 6.5v4.5" />
+        </svg>
+      </button>
+    );
+  }
+  return (
+    <span className="song-confirm">
+      <span>Move “{name}” to the Trash?</span>
+      <button
+        type="button"
+        onClick={() => {
+          setAsking(false);
+          onTrash();
+        }}
+      >
+        Move to Trash
+      </button>
+      <button
+        type="button"
+        onClick={() => {
+          setAsking(false);
+        }}
+      >
+        Cancel
+      </button>
+    </span>
+  );
+}
+
 /**
  * The first screen (SPEC §5.3): the songs as cards, the last saved first. A dropped or chosen
  * audio file makes a new one (§5.5).
@@ -87,6 +138,8 @@ export default function Library({
   changes,
   onOpen,
   onSettings,
+  isBusy,
+  onTrashed,
 }: {
   /** Whether the screen is showing; it takes drops only then. */
   active: boolean;
@@ -94,6 +147,10 @@ export default function Library({
   changes: number;
   onOpen: (source: ImportedSource) => void;
   onSettings: () => void;
+  /** A job of this song is running. */
+  isBusy: (projectDir: string) => boolean;
+  /** The song's folder is in the Trash. */
+  onTrashed: (projectDir: string) => void;
 }): React.JSX.Element {
   const [songs, setSongs] = useState<Song[]>([]);
   const [listed, setListed] = useState(false);
@@ -179,6 +236,21 @@ export default function Library({
     };
   }, [importFile]);
 
+  const trashSong = (dir: string, name: string): void => {
+    if (isBusy(dir)) {
+      setError(`“${name}” is still working. Delete it when it's done.`);
+      return;
+    }
+    setError(null);
+    invoke("project_trash", { projectId: projectIdOf(dir) })
+      .then(() => {
+        onTrashed(dir);
+      })
+      .catch((err: unknown) => {
+        setError(String(err));
+      });
+  };
+
   const names = nameSongs(songs);
   const empty = listed && songs.length === 0;
   return (
@@ -197,15 +269,20 @@ export default function Library({
         {error && <p role="alert">{error}</p>}
         {songs.length > 0 && (
           <ul className="songs" aria-labelledby="songs">
-            {songs.map((song) => (
-              <li key={song.projectDir}>
-                <SongCard
-                  song={song}
-                  name={names.get(song.projectDir) ?? song.name}
-                  onOpen={onOpen}
-                />
-              </li>
-            ))}
+            {songs.map((song) => {
+              const name = names.get(song.projectDir) ?? song.name;
+              return (
+                <li key={song.projectDir}>
+                  <SongCard song={song} name={name} onOpen={onOpen} />
+                  <TrashSong
+                    name={name}
+                    onTrash={() => {
+                      trashSong(song.projectDir, name);
+                    }}
+                  />
+                </li>
+              );
+            })}
           </ul>
         )}
         <div
