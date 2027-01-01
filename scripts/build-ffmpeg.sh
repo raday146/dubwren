@@ -3,8 +3,7 @@
 # lay out what a release of them holds: the archive that scripts/fetch-sidecars.sh can read, the two
 # binaries, both source archives and SHA256SUMS. .github/workflows/ffmpeg.yml runs it.
 #
-# The configuration is that of the third-party build it replaces (`ffmpeg -version` of 9.0.2-full from
-# eli4n/ffmpeg-build), on macOS 14 or later. Apple chips only. Needs gpg and the Xcode command line tools.
+# For macOS 14 or later, Apple chips only. Needs gpg and the Xcode command line tools.
 # Usage: build-ffmpeg.sh <output-dir>
 set -euo pipefail
 

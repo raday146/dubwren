@@ -11,11 +11,11 @@ places:
 
 - Upstream FFmpeg 9.0.2 source (unmodified): https://ffmpeg.org/releases/ffmpeg-9.0.2.tar.xz
   (also attached, with its upstream signature, to the release below)
-- The release that produced the bundled binaries, built by GitHub Actions from that source, with its
-  FFmpeg and LAME source tarballs, `SHA256SUMS` and a build provenance attestation
-  (`gh attestation verify <archive> -R eli4n/ffmpeg-build`):
-  https://github.com/eli4n/ffmpeg-build/releases/tag/9.0.2-r2
-  (archive SHA-256 `50fb11f6febd443815c9b262c1beafc1cad3616f3f4103c295a3de7ea3b9e839`)
+- Our release with the bundled binaries, built by GitHub Actions from that source, with the FFmpeg and
+  LAME source archives, `SHA256SUMS` and a build provenance attestation
+  (`gh attestation verify <archive> -R raday146/dubwren`):
+  https://github.com/raday146/dubwren/releases/tag/ffmpeg-9.0.2-1
+  (archive SHA-256 `8d2d5e4ae7303f63d7f89cfebc9d6cfe4043638c36cc088cf3fdb9d92f12d7b6`)
 
 You can also request the source from the maintainers of this app at
 https://github.com/raday146/dubwren/issues. We will provide it for as long as we distribute the

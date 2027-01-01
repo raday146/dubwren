@@ -61,16 +61,16 @@ PyInstaller bootloader's entry and the version in `engine/uv.lock`.
 
 ### Where the ffmpeg build comes from
 
-FFmpeg publishes source only, so there is no official LGPL macOS binary. The pinned archive is the
-`full` darwin-arm64 build of [eli4n/ffmpeg-build](https://github.com/eli4n/ffmpeg-build) release
-`9.0.2-r2`: built by that repo's GitHub Actions workflow from the upstream FFmpeg 9.0.2 tarball,
-with a build provenance attestation (`gh attestation verify <archive> -R eli4n/ffmpeg-build`) and
-`SHA256SUMS`. The pins in `sidecars.json` were taken from that release and the attestation was checked
-when they were set; the script itself enforces only the pinned hashes and the LGPL check.
+FFmpeg publishes source only, so there is no official LGPL macOS binary. We build our own (SPEC.md §6
+R1): the pinned archive is our release
+[`ffmpeg-9.0.2-1`](https://github.com/raday146/dubwren/releases/tag/ffmpeg-9.0.2-1), with a build
+provenance attestation (`gh attestation verify <archive> -R raday146/dubwren`), both source archives and
+`SHA256SUMS`. The attestation was checked when the pins were set; `fetch-sidecars.sh` itself enforces
+only the pinned hashes and the LGPL check. `release.sh` stops if ffmpeg comes from anywhere else.
 
-`build-ffmpeg.sh` makes our own build, which replaces that one before the first release (SPEC.md §6 R1):
-the same configuration for macOS 14 or later, from FFmpeg's GPG-checked source and LAME's pinned one.
-`.github/workflows/ffmpeg.yml` runs it. To publish it, start that workflow by hand on `main`; then take
+`build-ffmpeg.sh` makes the build, for Apple chips and macOS 14 or later, from FFmpeg's GPG-checked
+source and LAME's pinned one. `.github/workflows/ffmpeg.yml` runs it. To publish a new one, start that
+workflow by hand on `main`; then take
 the archive's URL and the hashes from the release's `SHA256SUMS` into `sidecars.json`, and change
 `resources/licenses/ffmpeg/SOURCE-OFFER.md` with it. After a change to the build, raise the last
 number of `RELEASE` in the script first.
