@@ -19,17 +19,15 @@ Free and open source. No account and no upload. Your music stays on your compute
 
 | Your computer | Dubwren |
 | --- | --- |
-| Mac with an Apple chip (M1 or later), macOS 14 or later | First release coming soon |
+| Mac with an Apple chip (M1 or later), macOS 14 or later | [Available](https://github.com/raday146/dubwren/releases/latest) |
 | Linux (x86_64) | Planned, after the first Mac release |
 | Windows and Intel Mac | Not planned right now |
 
 ## Download
 
-There is nothing to download yet. Downloads come with the first release.
+The download is about 675 MB, and the installed app takes about 1.4 GB.
 
-When there is a release:
-
-1. Download Dubwren.
+1. [Download Dubwren](https://github.com/raday146/dubwren/releases/latest).
 2. Drag `Dubwren.app` to your `/Applications` folder.
 3. Open it, and follow the steps below when macOS blocks it.
 
@@ -77,7 +75,7 @@ We can't promise that. No license was granted for the models that split your son
 
 ## For developers
 
-There is no release yet, but you can build the app yourself.
+You can build the app yourself.
 
 On a Mac with an Apple chip you need the Xcode Command Line Tools, Rust (installed with `rustup`; the version is in `rust-toolchain.toml`), Node 22, `uv`, `just` and `jq`.
 
