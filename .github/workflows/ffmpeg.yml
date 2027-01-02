@@ -65,4 +65,5 @@ jobs:
 
           Check a download: \`gh attestation verify <file> -R $GITHUB_REPOSITORY\`
           EOF
-          gh release create "$tag" out/* --target "$GITHUB_SHA" --latest=false --title "$tag" --notes-file notes.md
+          # A pre-release: GitHub calls a repository's only full release the latest, even with --latest=false.
+          gh release create "$tag" out/* --target "$GITHUB_SHA" --prerelease --title "$tag" --notes-file notes.md

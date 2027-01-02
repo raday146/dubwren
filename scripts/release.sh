@@ -14,6 +14,13 @@ if [ -n "${RELEASE_TAG:-}" ] && [ "$RELEASE_TAG" != "v$version" ]; then
   echo "release: the tag is $RELEASE_TAG, but src-tauri/tauri.conf.json says $version" >&2
   exit 1
 fi
+# SPEC.md §6 R1: what we ship is our own ffmpeg. The same manifest as scripts/fetch-sidecars.sh.
+jq -e '[.archives[] | select(.binaries | has("ffmpeg") or has("ffprobe")) | .url
+  | test("^https://github\\.com/raday146/dubwren/releases/download/[^/]+/[^/]+$")] | length > 0 and all' \
+  "${SIDECARS_MANIFEST:-scripts/sidecars.json}" >/dev/null || {
+  echo "release: ffmpeg is not from a release of raday146/dubwren (scripts/sidecars.json)" >&2
+  exit 1
+}
 [ "${1:-}" != --check-tag ] || exit 0
 
 step=""

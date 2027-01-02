@@ -27,18 +27,14 @@ function Appearance(): React.JSX.Element {
   );
 }
 
-interface EngineHello {
-  version: string;
-}
-
-/** The app's version and the audio engine's (`engine_hello`); shown here and nowhere else. */
+/** The app's version, and whether the audio engine answers (`engine_hello`); shown here and nowhere else. */
 function Versions(): React.JSX.Element {
   const [engine, setEngine] = useState("…");
 
   useEffect(() => {
-    invoke<EngineHello>("engine_hello")
-      .then((hello) => {
-        setEngine(hello.version);
+    invoke("engine_hello")
+      .then(() => {
+        setEngine("ready");
       })
       .catch(() => {
         setEngine("unavailable");

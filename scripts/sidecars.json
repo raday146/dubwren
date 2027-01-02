@@ -4,17 +4,17 @@
     {
       "name": "ffmpeg",
       "version": "9.0.2",
-      "url": "https://github.com/eli4n/ffmpeg-build/releases/download/9.0.2-r2/ffmpeg-9.0.2-r2-full-darwin-arm64.tar.gz",
-      "sha256": "50fb11f6febd443815c9b262c1beafc1cad3616f3f4103c295a3de7ea3b9e839",
+      "url": "https://github.com/raday146/dubwren/releases/download/ffmpeg-9.0.2-1/ffmpeg-9.0.2-1-darwin-arm64.tar.gz",
+      "sha256": "8d2d5e4ae7303f63d7f89cfebc9d6cfe4043638c36cc088cf3fdb9d92f12d7b6",
       "lgplCheck": true,
       "binaries": {
         "ffmpeg": {
-          "path": "ffmpeg-9.0.2-r2-full-darwin-arm64/ffmpeg",
-          "sha256": "6045f518a287db7b697af52b7141d63528176c1b73857e7122ebfac76c2ef873"
+          "path": "ffmpeg-9.0.2-1-darwin-arm64/ffmpeg",
+          "sha256": "f37b6d4958fafda5f1f3a2aea1a9b49ba6f280da750ae34e71680646b7616d6e"
         },
         "ffprobe": {
-          "path": "ffmpeg-9.0.2-r2-full-darwin-arm64/ffprobe",
-          "sha256": "422deda3a448ab73edd749ff7cd425f142c0e5952f76683b16825d23ae00d84c"
+          "path": "ffmpeg-9.0.2-1-darwin-arm64/ffprobe",
+          "sha256": "732835eca38b65f31f3f2b0b91424a7bf0ad09ed843f9bb7a1718c56a8b98190"
         }
       },
       "licenses": null
